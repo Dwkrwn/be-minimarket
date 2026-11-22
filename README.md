@@ -118,6 +118,7 @@ Endpoint legacy:
 - **Barang rusak**: `KASIR` boleh `POST /api/v1/inventory/damaged` hanya untuk lokasi `RAK` dan tanpa `po_id`. Penautan PO/nota retur dan laporan stok gudang khusus `GUDANG`/`ADMIN`.
 - **Finansial**: seluruh `/api/v1/purchasing` hanya untuk `GUDANG`, `ADMIN`, `SUPER_ADMIN`. Invoice, jadwal utang, dan riwayat pembelian khusus `ADMIN`/`SUPER_ADMIN`.
 - **Harga modal**: endpoint inventory tidak mengirim `harga_modal` (dan harga katalog supplier) ke `KASIR`/`GUDANG`; `ADMIN`/`SUPER_ADMIN` tetap menerima data penuh.
+- **Alert stok**: `GET /api/v1/notifications/stock-alerts` hanya untuk `GUDANG`, `ADMIN`, dan `SUPER_ADMIN`; `KASIR` mendapat `403`.
 
 ## Inventory — `/api/v1/inventory`
 
@@ -143,8 +144,8 @@ Semua endpoint butuh login. Operasi tulis master & stok butuh Admin; opname butu
 | POST | `/opnames/:id/submit` | Ajukan opname |
 | POST | `/opnames/:id/approve` | Setujui & sesuaikan stok (atomik) |
 | POST | `/opnames/:id/reject` | Tolak opname |
-| GET | `/alerts/min-stock` | Barang di bawah/sama dengan min stok |
-| GET | `/alerts/expired` | Lot mendekati/sudah expired |
+| GET | `/alerts/min-stock` | **Legacy, tidak di-mount.** Gunakan `/api/v1/notifications/stock-alerts` |
+| GET | `/alerts/expired` | **Legacy, tidak di-mount.** Skema aktif tidak menyimpan batch/expired |
 
 ## Purchasing — `/api/v1/purchasing`
 
@@ -205,6 +206,142 @@ Semua endpoint butuh login. Operasi tulis master & stok butuh Admin; opname butu
 | `pos.require_shift` | `true` | Checkout wajib punya shift OPEN |
 | `store.name`, `store.address`, `store.phone` | — | Identitas pada struk |
 | `pos.receipt_footer` | — | Footer struk |
+
+## Dashboard — `/api/v1/dashboard`
+
+Endpoint ini dipakai halaman Dashboard dan Atur dashboard. Semua respons
+berbentuk `{ status: "success", data }`; prefix `/api` mengikuti konvensi modul
+lain (`/v1/dashboard` juga tersedia).
+
+| Method | Path | Akses | Keterangan |
+| --- | --- | --- | --- |
+| GET | `/metrics` | login | Ringkasan role-aware (Lihat aturan di bawah) |
+| GET | `/config` | login | Konfigurasi widget. `?m_role_id=<uuid>` untuk peran tertentu; tanpa parameter = global. Non-Admin hanya boleh membaca konfigurasi perannya sendiri |
+| GET | `/roles` | Admin | Daftar peran aktif untuk pemilih konfigurasi |
+| POST | `/config` | Admin | Simpan konfigurasi widget (upsert per `m_role_id`) |
+
+Contoh payload `POST /config`:
+
+```json
+{
+  "m_role_id": null,
+  "nama_dashboard": "Dashboard Toko",
+  "deskripsi": "Ringkasan alur minimarket",
+  "config": [
+    {
+      "id": "kpi-1",
+      "title": "Omzet Hari Ini",
+      "type": "kpi",
+      "metric": "sales_today",
+      "grid_span": 3,
+      "color": "emerald",
+      "is_active": true
+    }
+  ],
+  "is_active": true
+}
+```
+
+`config` adalah array widget (maks. 50). `type`: `kpi`, `bar`, `line`,
+`doughnut`, `pie`, `area`, `table`. `grid_span`: 3–12. `color`: `blue`,
+`emerald`, `purple`, `amber`, `rose`. Konfigurasi disimpan di tabel
+`m_dashboard`; `m_role_id = NULL` berarti konfigurasi global.
+
+Kunci metrik yang tersedia:
+
+| Grup | Kunci | Sumber data |
+| --- | --- | --- |
+| Penjualan & shift | `sales_today`, `transactions_today`, `avg_basket`, `open_shifts` | `t_pos_order`, `t_cashier_shift` |
+| Pembelian & penerimaan | `po_pending`, `goods_receipt_today`, `unpaid_invoices`, `unpaid_amount`, `returns_issued`, `po_status` | `t_purchase_order`, `t_goods_receipt`, `t_purchase_invoice`, `t_purchase_return` |
+| Grafik | `sales_daily`, `payment_methods`, `receiving_daily` | agregasi 7 hari terakhir (WIB) |
+| Aktivitas | `recent_orders`, `recent_goods_receipts`, `recent_purchase_orders` | 5 transaksi/ dokumen terbaru |
+| Kasir | `my_shift_status` | shift OPEN milik sendiri |
+
+Aturan role-aware pada `GET /metrics`:
+
+- **Admin / Super Admin**: semua kunci di atas, termasuk omzet dan agregat shift.
+- **Kasir (blind closing)**: hanya `summary.my_shift_status` dan
+  `recent.orders` (struk milik sendiri, tanpa nominal). Response **tidak boleh**
+  memuat `sales_today`, `transactions_today`, `avg_basket`, `open_shifts`,
+  `ekspektasi_kas_laci`, `total_omzet`, atau `selisih`, dan `charts` kosong.
+- **Gudang**: hanya data pembelian/penerimaan; tidak ada `sales_today`,
+  `transactions_today`, atau `charts.sales_daily`.
+
+## Notifikasi — `/api/v1/notifications`
+
+Endpoint ini dipakai tab **Stok** di halaman notifikasi. Semua respons
+berbentuk `{ status: "success", data, counts, scope, generated_at, meta }`;
+prefix `/api` mengikuti konvensi modul lain (`/v1/notifications` juga tersedia).
+
+| Method | Path | Akses | Keterangan |
+| --- | --- | --- | --- |
+| GET | `/stock-alerts` | Gudang, Admin, Super Admin | Alert stok minimum/ROP dan expired (jika tersedia) |
+
+Query opsional:
+
+| Param | Keterangan |
+| --- | --- |
+| `location` | `WAREHOUSE` atau `SHELF`; tanpa parameter = semua lokasi digabung |
+| `days` | Jendela hari untuk alert expired, default `60` (saat ini hanya informal) |
+
+Ambang batas diambil dari `m_item_rop.rop_pcs`, dengan fallback
+`safety_stock_pcs` bila `rop_pcs` kosong. Item tanpa ROP tidak dianggap alert.
+`tingkat` bernilai `kritis` bila stok sudah mencapai atau berada di bawah
+`safety_stock_pcs`, jika tidak maka `warning`.
+
+Contoh respons:
+
+```json
+{
+  "status": "success",
+  "data": {
+    "min_stock": [
+      {
+        "id": "min-stock:9b1f...",
+        "item_id": "9b1f...",
+        "kode_item": "ITEM-001",
+        "nama_item": "Indomie Goreng",
+        "uom": { "kode_uom": "PCS", "nama_uom": "Piece", "satuan_dasar": "Pcs" },
+        "stok": 4,
+        "batas": 10,
+        "rop_pcs": 10,
+        "safety_stock": 6,
+        "max_stock": 100,
+        "suggested_qty": 96,
+        "lokasi": "SEMUA",
+        "no_batch": null,
+        "expired_date": null,
+        "hari_menuju_expired": null,
+        "tingkat": "kritis"
+      }
+    ],
+    "expired": []
+  },
+  "counts": { "min_stock": 1, "expired": 0, "total": 1 },
+  "scope": {
+    "role_key": "GUDANG",
+    "is_manager": false,
+    "can_view_stock_alerts": true
+  },
+  "generated_at": "2026-11-21T03:00:00.000Z",
+  "meta": {
+    "days": 60,
+    "expired_supported": false,
+    "expired_reason": "Skema aktif tidak menyimpan batch_number/expired_date pada t_stock"
+  }
+}
+```
+
+Batasan expired: tabel `t_stock` pada skema aktif sengaja tidak menyimpan
+`batch_number`/`expired_date` (lihat catatan di `prisma/supabase_schema.sql`).
+Karena itu `data.expired` selalu kosong dan `meta.expired_supported = false`
+sampai pelacakan batch diaktifkan lewat migrasi terpisah. Ini disengaja agar
+frontend tidak menampilkan tanggal expired palsu.
+
+Status baca notifikasi dokumen tetap berasal dari API Supabase yang sudah ada
+(`/fn/notifikasi_controller/...`). Endpoint ini tidak menyimpan status baca:
+alert stok bersifat dinamis dan dismissal-nya hanya disimpan sementara di
+`localStorage` frontend.
 
 ## Aturan bisnis penting
 

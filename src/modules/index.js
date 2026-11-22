@@ -8,6 +8,8 @@ import menuRoutes from "./system/menu.routes.js";
 import inventoryRoutes from "../../server/modules/inventory/inventory.routes.js";
 import purchasingRoutes from "../../server/modules/purchasing/purchasing.routes.js";
 import posRoutes from "../../server/modules/pos/pos.routes.js";
+import dashboardRoutes from "../../server/modules/dashboard/dashboard.routes.js";
+import notificationRoutes from "../../server/modules/notifications/notifications.routes.js";
 
 import { authenticate, managerOnly, superOnly } from "../core/middlewares/auth.js";
 
@@ -27,5 +29,9 @@ router.use("/api/v1/purchasing", purchasingRoutes);
 router.use("/v1/purchasing", purchasingRoutes);
 router.use("/api/v1/pos", posRoutes);
 router.use("/v1/pos", posRoutes);
+router.use("/api/v1/dashboard", dashboardRoutes);
+router.use("/v1/dashboard", dashboardRoutes);
+router.use("/api/v1/notifications", notificationRoutes);
+router.use("/v1/notifications", notificationRoutes);
 
 export default router;

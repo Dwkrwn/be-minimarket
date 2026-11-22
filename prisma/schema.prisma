@@ -41,6 +41,7 @@ model m_role {
   updatedAt  DateTime @default(now()) @updatedAt
   m_role_ds  m_role_d[]
   users      user_default[]
+  dashboards m_dashboard[]
 }
 
 model m_role_d {
@@ -617,4 +618,17 @@ model t_pos_order_d {
 
   order        t_pos_order @relation(fields: [order_id], references: [id], onDelete: Cascade)
   item         m_item      @relation(fields: [item_id], references: [id], onDelete: Restrict)
+}
+
+// 22. m_dashboard (konfigurasi widget dashboard per role; NULL = global)
+model m_dashboard {
+  id             String   @id @default(uuid()) @db.Uuid
+  m_role_id      String?  @unique @db.Uuid
+  role           m_role?  @relation(fields: [m_role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  nama_dashboard String   @db.VarChar(150)
+  deskripsi      String?  @db.Text
+  config         Json
+  is_active      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
 }

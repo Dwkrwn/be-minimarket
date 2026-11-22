@@ -173,6 +173,11 @@ export type t_pos_order = $Result.DefaultSelection<Prisma.$t_pos_orderPayload>
  * 
  */
 export type t_pos_order_d = $Result.DefaultSelection<Prisma.$t_pos_order_dPayload>
+/**
+ * Model m_dashboard
+ * 
+ */
+export type m_dashboard = $Result.DefaultSelection<Prisma.$m_dashboardPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -614,6 +619,16 @@ export class PrismaClient<
     * ```
     */
   get t_pos_order_d(): Prisma.t_pos_order_dDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.m_dashboard`: Exposes CRUD operations for the **m_dashboard** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more M_dashboards
+    * const m_dashboards = await prisma.m_dashboard.findMany()
+    * ```
+    */
+  get m_dashboard(): Prisma.m_dashboardDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1092,7 +1107,8 @@ export namespace Prisma {
     t_stock_adjustment_d: 't_stock_adjustment_d',
     t_cashier_shift: 't_cashier_shift',
     t_pos_order: 't_pos_order',
-    t_pos_order_d: 't_pos_order_d'
+    t_pos_order_d: 't_pos_order_d',
+    m_dashboard: 'm_dashboard'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1108,7 +1124,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "m_menu" | "m_role" | "m_role_d" | "user_default" | "auth_session" | "m_category_rack" | "m_uom" | "m_item" | "m_item_rop" | "m_supplier" | "m_supplier_catalog" | "t_purchase_req" | "t_purchase_order" | "t_purchase_order_d" | "t_goods_receipt" | "t_goods_receipt_d" | "t_purchase_return" | "t_purchase_return_d" | "t_purchase_invoice" | "t_purchase_payment" | "t_stock" | "t_stock_card" | "t_stock_mutation" | "t_stock_mutation_d" | "t_stock_damaged" | "t_stock_opname" | "t_stock_opname_d" | "t_stock_adjustment" | "t_stock_adjustment_d" | "t_cashier_shift" | "t_pos_order" | "t_pos_order_d"
+      modelProps: "m_menu" | "m_role" | "m_role_d" | "user_default" | "auth_session" | "m_category_rack" | "m_uom" | "m_item" | "m_item_rop" | "m_supplier" | "m_supplier_catalog" | "t_purchase_req" | "t_purchase_order" | "t_purchase_order_d" | "t_goods_receipt" | "t_goods_receipt_d" | "t_purchase_return" | "t_purchase_return_d" | "t_purchase_invoice" | "t_purchase_payment" | "t_stock" | "t_stock_card" | "t_stock_mutation" | "t_stock_mutation_d" | "t_stock_damaged" | "t_stock_opname" | "t_stock_opname_d" | "t_stock_adjustment" | "t_stock_adjustment_d" | "t_cashier_shift" | "t_pos_order" | "t_pos_order_d" | "m_dashboard"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3480,6 +3496,80 @@ export namespace Prisma {
           }
         }
       }
+      m_dashboard: {
+        payload: Prisma.$m_dashboardPayload<ExtArgs>
+        fields: Prisma.m_dashboardFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.m_dashboardFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.m_dashboardFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>
+          }
+          findFirst: {
+            args: Prisma.m_dashboardFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.m_dashboardFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>
+          }
+          findMany: {
+            args: Prisma.m_dashboardFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>[]
+          }
+          create: {
+            args: Prisma.m_dashboardCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>
+          }
+          createMany: {
+            args: Prisma.m_dashboardCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.m_dashboardCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>[]
+          }
+          delete: {
+            args: Prisma.m_dashboardDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>
+          }
+          update: {
+            args: Prisma.m_dashboardUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>
+          }
+          deleteMany: {
+            args: Prisma.m_dashboardDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.m_dashboardUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.m_dashboardUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>[]
+          }
+          upsert: {
+            args: Prisma.m_dashboardUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$m_dashboardPayload>
+          }
+          aggregate: {
+            args: Prisma.M_dashboardAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateM_dashboard>
+          }
+          groupBy: {
+            args: Prisma.m_dashboardGroupByArgs<ExtArgs>
+            result: $Utils.Optional<M_dashboardGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.m_dashboardCountArgs<ExtArgs>
+            result: $Utils.Optional<M_dashboardCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3635,6 +3725,7 @@ export namespace Prisma {
     t_cashier_shift?: t_cashier_shiftOmit
     t_pos_order?: t_pos_orderOmit
     t_pos_order_d?: t_pos_order_dOmit
+    m_dashboard?: m_dashboardOmit
   }
 
   /* Types for Logging */
@@ -3748,11 +3839,13 @@ export namespace Prisma {
   export type M_roleCountOutputType = {
     m_role_ds: number
     users: number
+    dashboards: number
   }
 
   export type M_roleCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     m_role_ds?: boolean | M_roleCountOutputTypeCountM_role_dsArgs
     users?: boolean | M_roleCountOutputTypeCountUsersArgs
+    dashboards?: boolean | M_roleCountOutputTypeCountDashboardsArgs
   }
 
   // Custom InputTypes
@@ -3778,6 +3871,13 @@ export namespace Prisma {
    */
   export type M_roleCountOutputTypeCountUsersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: user_defaultWhereInput
+  }
+
+  /**
+   * M_roleCountOutputType without action
+   */
+  export type M_roleCountOutputTypeCountDashboardsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: m_dashboardWhereInput
   }
 
 
@@ -5988,6 +6088,7 @@ export namespace Prisma {
     updatedAt?: boolean
     m_role_ds?: boolean | m_role$m_role_dsArgs<ExtArgs>
     users?: boolean | m_role$usersArgs<ExtArgs>
+    dashboards?: boolean | m_role$dashboardsArgs<ExtArgs>
     _count?: boolean | M_roleCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["m_role"]>
 
@@ -6028,6 +6129,7 @@ export namespace Prisma {
   export type m_roleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     m_role_ds?: boolean | m_role$m_role_dsArgs<ExtArgs>
     users?: boolean | m_role$usersArgs<ExtArgs>
+    dashboards?: boolean | m_role$dashboardsArgs<ExtArgs>
     _count?: boolean | M_roleCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type m_roleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -6038,6 +6140,7 @@ export namespace Prisma {
     objects: {
       m_role_ds: Prisma.$m_role_dPayload<ExtArgs>[]
       users: Prisma.$user_defaultPayload<ExtArgs>[]
+      dashboards: Prisma.$m_dashboardPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -6444,6 +6547,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     m_role_ds<T extends m_role$m_role_dsArgs<ExtArgs> = {}>(args?: Subset<T, m_role$m_role_dsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$m_role_dPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     users<T extends m_role$usersArgs<ExtArgs> = {}>(args?: Subset<T, m_role$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$user_defaultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    dashboards<T extends m_role$dashboardsArgs<ExtArgs> = {}>(args?: Subset<T, m_role$dashboardsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6919,6 +7023,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: User_defaultScalarFieldEnum | User_defaultScalarFieldEnum[]
+  }
+
+  /**
+   * m_role.dashboards
+   */
+  export type m_role$dashboardsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    where?: m_dashboardWhereInput
+    orderBy?: m_dashboardOrderByWithRelationInput | m_dashboardOrderByWithRelationInput[]
+    cursor?: m_dashboardWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: M_dashboardScalarFieldEnum | M_dashboardScalarFieldEnum[]
   }
 
   /**
@@ -43918,6 +44046,1123 @@ export namespace Prisma {
 
 
   /**
+   * Model m_dashboard
+   */
+
+  export type AggregateM_dashboard = {
+    _count: M_dashboardCountAggregateOutputType | null
+    _min: M_dashboardMinAggregateOutputType | null
+    _max: M_dashboardMaxAggregateOutputType | null
+  }
+
+  export type M_dashboardMinAggregateOutputType = {
+    id: string | null
+    m_role_id: string | null
+    nama_dashboard: string | null
+    deskripsi: string | null
+    is_active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type M_dashboardMaxAggregateOutputType = {
+    id: string | null
+    m_role_id: string | null
+    nama_dashboard: string | null
+    deskripsi: string | null
+    is_active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type M_dashboardCountAggregateOutputType = {
+    id: number
+    m_role_id: number
+    nama_dashboard: number
+    deskripsi: number
+    config: number
+    is_active: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type M_dashboardMinAggregateInputType = {
+    id?: true
+    m_role_id?: true
+    nama_dashboard?: true
+    deskripsi?: true
+    is_active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type M_dashboardMaxAggregateInputType = {
+    id?: true
+    m_role_id?: true
+    nama_dashboard?: true
+    deskripsi?: true
+    is_active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type M_dashboardCountAggregateInputType = {
+    id?: true
+    m_role_id?: true
+    nama_dashboard?: true
+    deskripsi?: true
+    config?: true
+    is_active?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type M_dashboardAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which m_dashboard to aggregate.
+     */
+    where?: m_dashboardWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of m_dashboards to fetch.
+     */
+    orderBy?: m_dashboardOrderByWithRelationInput | m_dashboardOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: m_dashboardWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` m_dashboards from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` m_dashboards.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned m_dashboards
+    **/
+    _count?: true | M_dashboardCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: M_dashboardMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: M_dashboardMaxAggregateInputType
+  }
+
+  export type GetM_dashboardAggregateType<T extends M_dashboardAggregateArgs> = {
+        [P in keyof T & keyof AggregateM_dashboard]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateM_dashboard[P]>
+      : GetScalarType<T[P], AggregateM_dashboard[P]>
+  }
+
+
+
+
+  export type m_dashboardGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: m_dashboardWhereInput
+    orderBy?: m_dashboardOrderByWithAggregationInput | m_dashboardOrderByWithAggregationInput[]
+    by: M_dashboardScalarFieldEnum[] | M_dashboardScalarFieldEnum
+    having?: m_dashboardScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: M_dashboardCountAggregateInputType | true
+    _min?: M_dashboardMinAggregateInputType
+    _max?: M_dashboardMaxAggregateInputType
+  }
+
+  export type M_dashboardGroupByOutputType = {
+    id: string
+    m_role_id: string | null
+    nama_dashboard: string
+    deskripsi: string | null
+    config: JsonValue
+    is_active: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: M_dashboardCountAggregateOutputType | null
+    _min: M_dashboardMinAggregateOutputType | null
+    _max: M_dashboardMaxAggregateOutputType | null
+  }
+
+  type GetM_dashboardGroupByPayload<T extends m_dashboardGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<M_dashboardGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof M_dashboardGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], M_dashboardGroupByOutputType[P]>
+            : GetScalarType<T[P], M_dashboardGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type m_dashboardSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    m_role_id?: boolean
+    nama_dashboard?: boolean
+    deskripsi?: boolean
+    config?: boolean
+    is_active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    role?: boolean | m_dashboard$roleArgs<ExtArgs>
+  }, ExtArgs["result"]["m_dashboard"]>
+
+  export type m_dashboardSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    m_role_id?: boolean
+    nama_dashboard?: boolean
+    deskripsi?: boolean
+    config?: boolean
+    is_active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    role?: boolean | m_dashboard$roleArgs<ExtArgs>
+  }, ExtArgs["result"]["m_dashboard"]>
+
+  export type m_dashboardSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    m_role_id?: boolean
+    nama_dashboard?: boolean
+    deskripsi?: boolean
+    config?: boolean
+    is_active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    role?: boolean | m_dashboard$roleArgs<ExtArgs>
+  }, ExtArgs["result"]["m_dashboard"]>
+
+  export type m_dashboardSelectScalar = {
+    id?: boolean
+    m_role_id?: boolean
+    nama_dashboard?: boolean
+    deskripsi?: boolean
+    config?: boolean
+    is_active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type m_dashboardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "m_role_id" | "nama_dashboard" | "deskripsi" | "config" | "is_active" | "createdAt" | "updatedAt", ExtArgs["result"]["m_dashboard"]>
+  export type m_dashboardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    role?: boolean | m_dashboard$roleArgs<ExtArgs>
+  }
+  export type m_dashboardIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    role?: boolean | m_dashboard$roleArgs<ExtArgs>
+  }
+  export type m_dashboardIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    role?: boolean | m_dashboard$roleArgs<ExtArgs>
+  }
+
+  export type $m_dashboardPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "m_dashboard"
+    objects: {
+      role: Prisma.$m_rolePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      m_role_id: string | null
+      nama_dashboard: string
+      deskripsi: string | null
+      config: Prisma.JsonValue
+      is_active: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["m_dashboard"]>
+    composites: {}
+  }
+
+  type m_dashboardGetPayload<S extends boolean | null | undefined | m_dashboardDefaultArgs> = $Result.GetResult<Prisma.$m_dashboardPayload, S>
+
+  type m_dashboardCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<m_dashboardFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: M_dashboardCountAggregateInputType | true
+    }
+
+  export interface m_dashboardDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['m_dashboard'], meta: { name: 'm_dashboard' } }
+    /**
+     * Find zero or one M_dashboard that matches the filter.
+     * @param {m_dashboardFindUniqueArgs} args - Arguments to find a M_dashboard
+     * @example
+     * // Get one M_dashboard
+     * const m_dashboard = await prisma.m_dashboard.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends m_dashboardFindUniqueArgs>(args: SelectSubset<T, m_dashboardFindUniqueArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one M_dashboard that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {m_dashboardFindUniqueOrThrowArgs} args - Arguments to find a M_dashboard
+     * @example
+     * // Get one M_dashboard
+     * const m_dashboard = await prisma.m_dashboard.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends m_dashboardFindUniqueOrThrowArgs>(args: SelectSubset<T, m_dashboardFindUniqueOrThrowArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first M_dashboard that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {m_dashboardFindFirstArgs} args - Arguments to find a M_dashboard
+     * @example
+     * // Get one M_dashboard
+     * const m_dashboard = await prisma.m_dashboard.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends m_dashboardFindFirstArgs>(args?: SelectSubset<T, m_dashboardFindFirstArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first M_dashboard that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {m_dashboardFindFirstOrThrowArgs} args - Arguments to find a M_dashboard
+     * @example
+     * // Get one M_dashboard
+     * const m_dashboard = await prisma.m_dashboard.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends m_dashboardFindFirstOrThrowArgs>(args?: SelectSubset<T, m_dashboardFindFirstOrThrowArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more M_dashboards that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {m_dashboardFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all M_dashboards
+     * const m_dashboards = await prisma.m_dashboard.findMany()
+     * 
+     * // Get first 10 M_dashboards
+     * const m_dashboards = await prisma.m_dashboard.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const m_dashboardWithIdOnly = await prisma.m_dashboard.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends m_dashboardFindManyArgs>(args?: SelectSubset<T, m_dashboardFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a M_dashboard.
+     * @param {m_dashboardCreateArgs} args - Arguments to create a M_dashboard.
+     * @example
+     * // Create one M_dashboard
+     * const M_dashboard = await prisma.m_dashboard.create({
+     *   data: {
+     *     // ... data to create a M_dashboard
+     *   }
+     * })
+     * 
+     */
+    create<T extends m_dashboardCreateArgs>(args: SelectSubset<T, m_dashboardCreateArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many M_dashboards.
+     * @param {m_dashboardCreateManyArgs} args - Arguments to create many M_dashboards.
+     * @example
+     * // Create many M_dashboards
+     * const m_dashboard = await prisma.m_dashboard.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends m_dashboardCreateManyArgs>(args?: SelectSubset<T, m_dashboardCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many M_dashboards and returns the data saved in the database.
+     * @param {m_dashboardCreateManyAndReturnArgs} args - Arguments to create many M_dashboards.
+     * @example
+     * // Create many M_dashboards
+     * const m_dashboard = await prisma.m_dashboard.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many M_dashboards and only return the `id`
+     * const m_dashboardWithIdOnly = await prisma.m_dashboard.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends m_dashboardCreateManyAndReturnArgs>(args?: SelectSubset<T, m_dashboardCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a M_dashboard.
+     * @param {m_dashboardDeleteArgs} args - Arguments to delete one M_dashboard.
+     * @example
+     * // Delete one M_dashboard
+     * const M_dashboard = await prisma.m_dashboard.delete({
+     *   where: {
+     *     // ... filter to delete one M_dashboard
+     *   }
+     * })
+     * 
+     */
+    delete<T extends m_dashboardDeleteArgs>(args: SelectSubset<T, m_dashboardDeleteArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one M_dashboard.
+     * @param {m_dashboardUpdateArgs} args - Arguments to update one M_dashboard.
+     * @example
+     * // Update one M_dashboard
+     * const m_dashboard = await prisma.m_dashboard.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends m_dashboardUpdateArgs>(args: SelectSubset<T, m_dashboardUpdateArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more M_dashboards.
+     * @param {m_dashboardDeleteManyArgs} args - Arguments to filter M_dashboards to delete.
+     * @example
+     * // Delete a few M_dashboards
+     * const { count } = await prisma.m_dashboard.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends m_dashboardDeleteManyArgs>(args?: SelectSubset<T, m_dashboardDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more M_dashboards.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {m_dashboardUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many M_dashboards
+     * const m_dashboard = await prisma.m_dashboard.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends m_dashboardUpdateManyArgs>(args: SelectSubset<T, m_dashboardUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more M_dashboards and returns the data updated in the database.
+     * @param {m_dashboardUpdateManyAndReturnArgs} args - Arguments to update many M_dashboards.
+     * @example
+     * // Update many M_dashboards
+     * const m_dashboard = await prisma.m_dashboard.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more M_dashboards and only return the `id`
+     * const m_dashboardWithIdOnly = await prisma.m_dashboard.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends m_dashboardUpdateManyAndReturnArgs>(args: SelectSubset<T, m_dashboardUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one M_dashboard.
+     * @param {m_dashboardUpsertArgs} args - Arguments to update or create a M_dashboard.
+     * @example
+     * // Update or create a M_dashboard
+     * const m_dashboard = await prisma.m_dashboard.upsert({
+     *   create: {
+     *     // ... data to create a M_dashboard
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the M_dashboard we want to update
+     *   }
+     * })
+     */
+    upsert<T extends m_dashboardUpsertArgs>(args: SelectSubset<T, m_dashboardUpsertArgs<ExtArgs>>): Prisma__m_dashboardClient<$Result.GetResult<Prisma.$m_dashboardPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of M_dashboards.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {m_dashboardCountArgs} args - Arguments to filter M_dashboards to count.
+     * @example
+     * // Count the number of M_dashboards
+     * const count = await prisma.m_dashboard.count({
+     *   where: {
+     *     // ... the filter for the M_dashboards we want to count
+     *   }
+     * })
+    **/
+    count<T extends m_dashboardCountArgs>(
+      args?: Subset<T, m_dashboardCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], M_dashboardCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a M_dashboard.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {M_dashboardAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends M_dashboardAggregateArgs>(args: Subset<T, M_dashboardAggregateArgs>): Prisma.PrismaPromise<GetM_dashboardAggregateType<T>>
+
+    /**
+     * Group by M_dashboard.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {m_dashboardGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends m_dashboardGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: m_dashboardGroupByArgs['orderBy'] }
+        : { orderBy?: m_dashboardGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, m_dashboardGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetM_dashboardGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the m_dashboard model
+   */
+  readonly fields: m_dashboardFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for m_dashboard.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__m_dashboardClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    role<T extends m_dashboard$roleArgs<ExtArgs> = {}>(args?: Subset<T, m_dashboard$roleArgs<ExtArgs>>): Prisma__m_roleClient<$Result.GetResult<Prisma.$m_rolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the m_dashboard model
+   */
+  interface m_dashboardFieldRefs {
+    readonly id: FieldRef<"m_dashboard", 'String'>
+    readonly m_role_id: FieldRef<"m_dashboard", 'String'>
+    readonly nama_dashboard: FieldRef<"m_dashboard", 'String'>
+    readonly deskripsi: FieldRef<"m_dashboard", 'String'>
+    readonly config: FieldRef<"m_dashboard", 'Json'>
+    readonly is_active: FieldRef<"m_dashboard", 'Boolean'>
+    readonly createdAt: FieldRef<"m_dashboard", 'DateTime'>
+    readonly updatedAt: FieldRef<"m_dashboard", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * m_dashboard findUnique
+   */
+  export type m_dashboardFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * Filter, which m_dashboard to fetch.
+     */
+    where: m_dashboardWhereUniqueInput
+  }
+
+  /**
+   * m_dashboard findUniqueOrThrow
+   */
+  export type m_dashboardFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * Filter, which m_dashboard to fetch.
+     */
+    where: m_dashboardWhereUniqueInput
+  }
+
+  /**
+   * m_dashboard findFirst
+   */
+  export type m_dashboardFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * Filter, which m_dashboard to fetch.
+     */
+    where?: m_dashboardWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of m_dashboards to fetch.
+     */
+    orderBy?: m_dashboardOrderByWithRelationInput | m_dashboardOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for m_dashboards.
+     */
+    cursor?: m_dashboardWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` m_dashboards from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` m_dashboards.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of m_dashboards.
+     */
+    distinct?: M_dashboardScalarFieldEnum | M_dashboardScalarFieldEnum[]
+  }
+
+  /**
+   * m_dashboard findFirstOrThrow
+   */
+  export type m_dashboardFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * Filter, which m_dashboard to fetch.
+     */
+    where?: m_dashboardWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of m_dashboards to fetch.
+     */
+    orderBy?: m_dashboardOrderByWithRelationInput | m_dashboardOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for m_dashboards.
+     */
+    cursor?: m_dashboardWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` m_dashboards from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` m_dashboards.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of m_dashboards.
+     */
+    distinct?: M_dashboardScalarFieldEnum | M_dashboardScalarFieldEnum[]
+  }
+
+  /**
+   * m_dashboard findMany
+   */
+  export type m_dashboardFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * Filter, which m_dashboards to fetch.
+     */
+    where?: m_dashboardWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of m_dashboards to fetch.
+     */
+    orderBy?: m_dashboardOrderByWithRelationInput | m_dashboardOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing m_dashboards.
+     */
+    cursor?: m_dashboardWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` m_dashboards from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` m_dashboards.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of m_dashboards.
+     */
+    distinct?: M_dashboardScalarFieldEnum | M_dashboardScalarFieldEnum[]
+  }
+
+  /**
+   * m_dashboard create
+   */
+  export type m_dashboardCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * The data needed to create a m_dashboard.
+     */
+    data: XOR<m_dashboardCreateInput, m_dashboardUncheckedCreateInput>
+  }
+
+  /**
+   * m_dashboard createMany
+   */
+  export type m_dashboardCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many m_dashboards.
+     */
+    data: m_dashboardCreateManyInput | m_dashboardCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * m_dashboard createManyAndReturn
+   */
+  export type m_dashboardCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * The data used to create many m_dashboards.
+     */
+    data: m_dashboardCreateManyInput | m_dashboardCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * m_dashboard update
+   */
+  export type m_dashboardUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * The data needed to update a m_dashboard.
+     */
+    data: XOR<m_dashboardUpdateInput, m_dashboardUncheckedUpdateInput>
+    /**
+     * Choose, which m_dashboard to update.
+     */
+    where: m_dashboardWhereUniqueInput
+  }
+
+  /**
+   * m_dashboard updateMany
+   */
+  export type m_dashboardUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update m_dashboards.
+     */
+    data: XOR<m_dashboardUpdateManyMutationInput, m_dashboardUncheckedUpdateManyInput>
+    /**
+     * Filter which m_dashboards to update
+     */
+    where?: m_dashboardWhereInput
+    /**
+     * Limit how many m_dashboards to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * m_dashboard updateManyAndReturn
+   */
+  export type m_dashboardUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * The data used to update m_dashboards.
+     */
+    data: XOR<m_dashboardUpdateManyMutationInput, m_dashboardUncheckedUpdateManyInput>
+    /**
+     * Filter which m_dashboards to update
+     */
+    where?: m_dashboardWhereInput
+    /**
+     * Limit how many m_dashboards to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * m_dashboard upsert
+   */
+  export type m_dashboardUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * The filter to search for the m_dashboard to update in case it exists.
+     */
+    where: m_dashboardWhereUniqueInput
+    /**
+     * In case the m_dashboard found by the `where` argument doesn't exist, create a new m_dashboard with this data.
+     */
+    create: XOR<m_dashboardCreateInput, m_dashboardUncheckedCreateInput>
+    /**
+     * In case the m_dashboard was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<m_dashboardUpdateInput, m_dashboardUncheckedUpdateInput>
+  }
+
+  /**
+   * m_dashboard delete
+   */
+  export type m_dashboardDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+    /**
+     * Filter which m_dashboard to delete.
+     */
+    where: m_dashboardWhereUniqueInput
+  }
+
+  /**
+   * m_dashboard deleteMany
+   */
+  export type m_dashboardDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which m_dashboards to delete
+     */
+    where?: m_dashboardWhereInput
+    /**
+     * Limit how many m_dashboards to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * m_dashboard.role
+   */
+  export type m_dashboard$roleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_role
+     */
+    select?: m_roleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_role
+     */
+    omit?: m_roleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_roleInclude<ExtArgs> | null
+    where?: m_roleWhereInput
+  }
+
+  /**
+   * m_dashboard without action
+   */
+  export type m_dashboardDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the m_dashboard
+     */
+    select?: m_dashboardSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the m_dashboard
+     */
+    omit?: m_dashboardOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: m_dashboardInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -44443,12 +45688,33 @@ export namespace Prisma {
   export type T_pos_order_dScalarFieldEnum = (typeof T_pos_order_dScalarFieldEnum)[keyof typeof T_pos_order_dScalarFieldEnum]
 
 
+  export const M_dashboardScalarFieldEnum: {
+    id: 'id',
+    m_role_id: 'm_role_id',
+    nama_dashboard: 'nama_dashboard',
+    deskripsi: 'deskripsi',
+    config: 'config',
+    is_active: 'is_active',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type M_dashboardScalarFieldEnum = (typeof M_dashboardScalarFieldEnum)[keyof typeof M_dashboardScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
   };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
   export const QueryMode: {
@@ -44465,6 +45731,15 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   /**
@@ -44532,6 +45807,20 @@ export namespace Prisma {
    * Reference to a field of type 'Decimal[]'
    */
   export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -44656,6 +45945,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"m_role"> | Date | string
     m_role_ds?: M_role_dListRelationFilter
     users?: User_defaultListRelationFilter
+    dashboards?: M_dashboardListRelationFilter
   }
 
   export type m_roleOrderByWithRelationInput = {
@@ -44669,6 +45959,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     m_role_ds?: m_role_dOrderByRelationAggregateInput
     users?: user_defaultOrderByRelationAggregateInput
+    dashboards?: m_dashboardOrderByRelationAggregateInput
   }
 
   export type m_roleWhereUniqueInput = Prisma.AtLeast<{
@@ -44685,6 +45976,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"m_role"> | Date | string
     m_role_ds?: M_role_dListRelationFilter
     users?: User_defaultListRelationFilter
+    dashboards?: M_dashboardListRelationFilter
   }, "id" | "nama_role" | "system_key">
 
   export type m_roleOrderByWithAggregationInput = {
@@ -47417,6 +48709,76 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"t_pos_order_d"> | Date | string
   }
 
+  export type m_dashboardWhereInput = {
+    AND?: m_dashboardWhereInput | m_dashboardWhereInput[]
+    OR?: m_dashboardWhereInput[]
+    NOT?: m_dashboardWhereInput | m_dashboardWhereInput[]
+    id?: UuidFilter<"m_dashboard"> | string
+    m_role_id?: UuidNullableFilter<"m_dashboard"> | string | null
+    nama_dashboard?: StringFilter<"m_dashboard"> | string
+    deskripsi?: StringNullableFilter<"m_dashboard"> | string | null
+    config?: JsonFilter<"m_dashboard">
+    is_active?: BoolFilter<"m_dashboard"> | boolean
+    createdAt?: DateTimeFilter<"m_dashboard"> | Date | string
+    updatedAt?: DateTimeFilter<"m_dashboard"> | Date | string
+    role?: XOR<M_roleNullableScalarRelationFilter, m_roleWhereInput> | null
+  }
+
+  export type m_dashboardOrderByWithRelationInput = {
+    id?: SortOrder
+    m_role_id?: SortOrderInput | SortOrder
+    nama_dashboard?: SortOrder
+    deskripsi?: SortOrderInput | SortOrder
+    config?: SortOrder
+    is_active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    role?: m_roleOrderByWithRelationInput
+  }
+
+  export type m_dashboardWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    m_role_id?: string
+    AND?: m_dashboardWhereInput | m_dashboardWhereInput[]
+    OR?: m_dashboardWhereInput[]
+    NOT?: m_dashboardWhereInput | m_dashboardWhereInput[]
+    nama_dashboard?: StringFilter<"m_dashboard"> | string
+    deskripsi?: StringNullableFilter<"m_dashboard"> | string | null
+    config?: JsonFilter<"m_dashboard">
+    is_active?: BoolFilter<"m_dashboard"> | boolean
+    createdAt?: DateTimeFilter<"m_dashboard"> | Date | string
+    updatedAt?: DateTimeFilter<"m_dashboard"> | Date | string
+    role?: XOR<M_roleNullableScalarRelationFilter, m_roleWhereInput> | null
+  }, "id" | "m_role_id">
+
+  export type m_dashboardOrderByWithAggregationInput = {
+    id?: SortOrder
+    m_role_id?: SortOrderInput | SortOrder
+    nama_dashboard?: SortOrder
+    deskripsi?: SortOrderInput | SortOrder
+    config?: SortOrder
+    is_active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: m_dashboardCountOrderByAggregateInput
+    _max?: m_dashboardMaxOrderByAggregateInput
+    _min?: m_dashboardMinOrderByAggregateInput
+  }
+
+  export type m_dashboardScalarWhereWithAggregatesInput = {
+    AND?: m_dashboardScalarWhereWithAggregatesInput | m_dashboardScalarWhereWithAggregatesInput[]
+    OR?: m_dashboardScalarWhereWithAggregatesInput[]
+    NOT?: m_dashboardScalarWhereWithAggregatesInput | m_dashboardScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"m_dashboard"> | string
+    m_role_id?: UuidNullableWithAggregatesFilter<"m_dashboard"> | string | null
+    nama_dashboard?: StringWithAggregatesFilter<"m_dashboard"> | string
+    deskripsi?: StringNullableWithAggregatesFilter<"m_dashboard"> | string | null
+    config?: JsonWithAggregatesFilter<"m_dashboard">
+    is_active?: BoolWithAggregatesFilter<"m_dashboard"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"m_dashboard"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"m_dashboard"> | Date | string
+  }
+
   export type m_menuCreateInput = {
     id?: string
     parent?: string | null
@@ -47537,6 +48899,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     m_role_ds?: m_role_dCreateNestedManyWithoutM_roleInput
     users?: user_defaultCreateNestedManyWithoutRoleInput
+    dashboards?: m_dashboardCreateNestedManyWithoutRoleInput
   }
 
   export type m_roleUncheckedCreateInput = {
@@ -47550,6 +48913,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     m_role_ds?: m_role_dUncheckedCreateNestedManyWithoutM_roleInput
     users?: user_defaultUncheckedCreateNestedManyWithoutRoleInput
+    dashboards?: m_dashboardUncheckedCreateNestedManyWithoutRoleInput
   }
 
   export type m_roleUpdateInput = {
@@ -47563,6 +48927,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     m_role_ds?: m_role_dUpdateManyWithoutM_roleNestedInput
     users?: user_defaultUpdateManyWithoutRoleNestedInput
+    dashboards?: m_dashboardUpdateManyWithoutRoleNestedInput
   }
 
   export type m_roleUncheckedUpdateInput = {
@@ -47576,6 +48941,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     m_role_ds?: m_role_dUncheckedUpdateManyWithoutM_roleNestedInput
     users?: user_defaultUncheckedUpdateManyWithoutRoleNestedInput
+    dashboards?: m_dashboardUncheckedUpdateManyWithoutRoleNestedInput
   }
 
   export type m_roleCreateManyInput = {
@@ -50506,6 +51872,82 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type m_dashboardCreateInput = {
+    id?: string
+    nama_dashboard: string
+    deskripsi?: string | null
+    config: JsonNullValueInput | InputJsonValue
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    role?: m_roleCreateNestedOneWithoutDashboardsInput
+  }
+
+  export type m_dashboardUncheckedCreateInput = {
+    id?: string
+    m_role_id?: string | null
+    nama_dashboard: string
+    deskripsi?: string | null
+    config: JsonNullValueInput | InputJsonValue
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type m_dashboardUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama_dashboard?: StringFieldUpdateOperationsInput | string
+    deskripsi?: NullableStringFieldUpdateOperationsInput | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    role?: m_roleUpdateOneWithoutDashboardsNestedInput
+  }
+
+  export type m_dashboardUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    m_role_id?: NullableStringFieldUpdateOperationsInput | string | null
+    nama_dashboard?: StringFieldUpdateOperationsInput | string
+    deskripsi?: NullableStringFieldUpdateOperationsInput | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type m_dashboardCreateManyInput = {
+    id?: string
+    m_role_id?: string | null
+    nama_dashboard: string
+    deskripsi?: string | null
+    config: JsonNullValueInput | InputJsonValue
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type m_dashboardUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama_dashboard?: StringFieldUpdateOperationsInput | string
+    deskripsi?: NullableStringFieldUpdateOperationsInput | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type m_dashboardUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    m_role_id?: NullableStringFieldUpdateOperationsInput | string | null
+    nama_dashboard?: StringFieldUpdateOperationsInput | string
+    deskripsi?: NullableStringFieldUpdateOperationsInput | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -50730,7 +52172,17 @@ export namespace Prisma {
     none?: user_defaultWhereInput
   }
 
+  export type M_dashboardListRelationFilter = {
+    every?: m_dashboardWhereInput
+    some?: m_dashboardWhereInput
+    none?: m_dashboardWhereInput
+  }
+
   export type user_defaultOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type m_dashboardOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -52661,6 +54113,91 @@ export namespace Prisma {
     diskon?: SortOrder
     subtotal?: SortOrder
   }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type M_roleNullableScalarRelationFilter = {
+    is?: m_roleWhereInput | null
+    isNot?: m_roleWhereInput | null
+  }
+
+  export type m_dashboardCountOrderByAggregateInput = {
+    id?: SortOrder
+    m_role_id?: SortOrder
+    nama_dashboard?: SortOrder
+    deskripsi?: SortOrder
+    config?: SortOrder
+    is_active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type m_dashboardMaxOrderByAggregateInput = {
+    id?: SortOrder
+    m_role_id?: SortOrder
+    nama_dashboard?: SortOrder
+    deskripsi?: SortOrder
+    is_active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type m_dashboardMinOrderByAggregateInput = {
+    id?: SortOrder
+    m_role_id?: SortOrder
+    nama_dashboard?: SortOrder
+    deskripsi?: SortOrder
+    is_active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
+  }
 
   export type m_role_dCreateNestedManyWithoutM_menuInput = {
     create?: XOR<m_role_dCreateWithoutM_menuInput, m_role_dUncheckedCreateWithoutM_menuInput> | m_role_dCreateWithoutM_menuInput[] | m_role_dUncheckedCreateWithoutM_menuInput[]
@@ -52734,6 +54271,13 @@ export namespace Prisma {
     connect?: user_defaultWhereUniqueInput | user_defaultWhereUniqueInput[]
   }
 
+  export type m_dashboardCreateNestedManyWithoutRoleInput = {
+    create?: XOR<m_dashboardCreateWithoutRoleInput, m_dashboardUncheckedCreateWithoutRoleInput> | m_dashboardCreateWithoutRoleInput[] | m_dashboardUncheckedCreateWithoutRoleInput[]
+    connectOrCreate?: m_dashboardCreateOrConnectWithoutRoleInput | m_dashboardCreateOrConnectWithoutRoleInput[]
+    createMany?: m_dashboardCreateManyRoleInputEnvelope
+    connect?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+  }
+
   export type m_role_dUncheckedCreateNestedManyWithoutM_roleInput = {
     create?: XOR<m_role_dCreateWithoutM_roleInput, m_role_dUncheckedCreateWithoutM_roleInput> | m_role_dCreateWithoutM_roleInput[] | m_role_dUncheckedCreateWithoutM_roleInput[]
     connectOrCreate?: m_role_dCreateOrConnectWithoutM_roleInput | m_role_dCreateOrConnectWithoutM_roleInput[]
@@ -52746,6 +54290,13 @@ export namespace Prisma {
     connectOrCreate?: user_defaultCreateOrConnectWithoutRoleInput | user_defaultCreateOrConnectWithoutRoleInput[]
     createMany?: user_defaultCreateManyRoleInputEnvelope
     connect?: user_defaultWhereUniqueInput | user_defaultWhereUniqueInput[]
+  }
+
+  export type m_dashboardUncheckedCreateNestedManyWithoutRoleInput = {
+    create?: XOR<m_dashboardCreateWithoutRoleInput, m_dashboardUncheckedCreateWithoutRoleInput> | m_dashboardCreateWithoutRoleInput[] | m_dashboardUncheckedCreateWithoutRoleInput[]
+    connectOrCreate?: m_dashboardCreateOrConnectWithoutRoleInput | m_dashboardCreateOrConnectWithoutRoleInput[]
+    createMany?: m_dashboardCreateManyRoleInputEnvelope
+    connect?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
   }
 
   export type m_role_dUpdateManyWithoutM_roleNestedInput = {
@@ -52776,6 +54327,20 @@ export namespace Prisma {
     deleteMany?: user_defaultScalarWhereInput | user_defaultScalarWhereInput[]
   }
 
+  export type m_dashboardUpdateManyWithoutRoleNestedInput = {
+    create?: XOR<m_dashboardCreateWithoutRoleInput, m_dashboardUncheckedCreateWithoutRoleInput> | m_dashboardCreateWithoutRoleInput[] | m_dashboardUncheckedCreateWithoutRoleInput[]
+    connectOrCreate?: m_dashboardCreateOrConnectWithoutRoleInput | m_dashboardCreateOrConnectWithoutRoleInput[]
+    upsert?: m_dashboardUpsertWithWhereUniqueWithoutRoleInput | m_dashboardUpsertWithWhereUniqueWithoutRoleInput[]
+    createMany?: m_dashboardCreateManyRoleInputEnvelope
+    set?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    disconnect?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    delete?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    connect?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    update?: m_dashboardUpdateWithWhereUniqueWithoutRoleInput | m_dashboardUpdateWithWhereUniqueWithoutRoleInput[]
+    updateMany?: m_dashboardUpdateManyWithWhereWithoutRoleInput | m_dashboardUpdateManyWithWhereWithoutRoleInput[]
+    deleteMany?: m_dashboardScalarWhereInput | m_dashboardScalarWhereInput[]
+  }
+
   export type m_role_dUncheckedUpdateManyWithoutM_roleNestedInput = {
     create?: XOR<m_role_dCreateWithoutM_roleInput, m_role_dUncheckedCreateWithoutM_roleInput> | m_role_dCreateWithoutM_roleInput[] | m_role_dUncheckedCreateWithoutM_roleInput[]
     connectOrCreate?: m_role_dCreateOrConnectWithoutM_roleInput | m_role_dCreateOrConnectWithoutM_roleInput[]
@@ -52802,6 +54367,20 @@ export namespace Prisma {
     update?: user_defaultUpdateWithWhereUniqueWithoutRoleInput | user_defaultUpdateWithWhereUniqueWithoutRoleInput[]
     updateMany?: user_defaultUpdateManyWithWhereWithoutRoleInput | user_defaultUpdateManyWithWhereWithoutRoleInput[]
     deleteMany?: user_defaultScalarWhereInput | user_defaultScalarWhereInput[]
+  }
+
+  export type m_dashboardUncheckedUpdateManyWithoutRoleNestedInput = {
+    create?: XOR<m_dashboardCreateWithoutRoleInput, m_dashboardUncheckedCreateWithoutRoleInput> | m_dashboardCreateWithoutRoleInput[] | m_dashboardUncheckedCreateWithoutRoleInput[]
+    connectOrCreate?: m_dashboardCreateOrConnectWithoutRoleInput | m_dashboardCreateOrConnectWithoutRoleInput[]
+    upsert?: m_dashboardUpsertWithWhereUniqueWithoutRoleInput | m_dashboardUpsertWithWhereUniqueWithoutRoleInput[]
+    createMany?: m_dashboardCreateManyRoleInputEnvelope
+    set?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    disconnect?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    delete?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    connect?: m_dashboardWhereUniqueInput | m_dashboardWhereUniqueInput[]
+    update?: m_dashboardUpdateWithWhereUniqueWithoutRoleInput | m_dashboardUpdateWithWhereUniqueWithoutRoleInput[]
+    updateMany?: m_dashboardUpdateManyWithWhereWithoutRoleInput | m_dashboardUpdateManyWithWhereWithoutRoleInput[]
+    deleteMany?: m_dashboardScalarWhereInput | m_dashboardScalarWhereInput[]
   }
 
   export type m_roleCreateNestedOneWithoutM_role_dsInput = {
@@ -56048,6 +57627,22 @@ export namespace Prisma {
     update?: XOR<XOR<m_itemUpdateToOneWithWhereWithoutPos_order_detailsInput, m_itemUpdateWithoutPos_order_detailsInput>, m_itemUncheckedUpdateWithoutPos_order_detailsInput>
   }
 
+  export type m_roleCreateNestedOneWithoutDashboardsInput = {
+    create?: XOR<m_roleCreateWithoutDashboardsInput, m_roleUncheckedCreateWithoutDashboardsInput>
+    connectOrCreate?: m_roleCreateOrConnectWithoutDashboardsInput
+    connect?: m_roleWhereUniqueInput
+  }
+
+  export type m_roleUpdateOneWithoutDashboardsNestedInput = {
+    create?: XOR<m_roleCreateWithoutDashboardsInput, m_roleUncheckedCreateWithoutDashboardsInput>
+    connectOrCreate?: m_roleCreateOrConnectWithoutDashboardsInput
+    upsert?: m_roleUpsertWithoutDashboardsInput
+    disconnect?: m_roleWhereInput | boolean
+    delete?: m_roleWhereInput | boolean
+    connect?: m_roleWhereUniqueInput
+    update?: XOR<XOR<m_roleUpdateToOneWithWhereWithoutDashboardsInput, m_roleUpdateWithoutDashboardsInput>, m_roleUncheckedUpdateWithoutDashboardsInput>
+  }
+
   export type NestedUuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -56325,6 +57920,29 @@ export namespace Prisma {
     _min?: NestedDecimalNullableFilter<$PrismaModel>
     _max?: NestedDecimalNullableFilter<$PrismaModel>
   }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type m_role_dCreateWithoutM_menuInput = {
     id?: string
@@ -56476,6 +58094,36 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type m_dashboardCreateWithoutRoleInput = {
+    id?: string
+    nama_dashboard: string
+    deskripsi?: string | null
+    config: JsonNullValueInput | InputJsonValue
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type m_dashboardUncheckedCreateWithoutRoleInput = {
+    id?: string
+    nama_dashboard: string
+    deskripsi?: string | null
+    config: JsonNullValueInput | InputJsonValue
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type m_dashboardCreateOrConnectWithoutRoleInput = {
+    where: m_dashboardWhereUniqueInput
+    create: XOR<m_dashboardCreateWithoutRoleInput, m_dashboardUncheckedCreateWithoutRoleInput>
+  }
+
+  export type m_dashboardCreateManyRoleInputEnvelope = {
+    data: m_dashboardCreateManyRoleInput | m_dashboardCreateManyRoleInput[]
+    skipDuplicates?: boolean
+  }
+
   export type m_role_dUpsertWithWhereUniqueWithoutM_roleInput = {
     where: m_role_dWhereUniqueInput
     update: XOR<m_role_dUpdateWithoutM_roleInput, m_role_dUncheckedUpdateWithoutM_roleInput>
@@ -56523,6 +58171,36 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"user_default"> | Date | string
   }
 
+  export type m_dashboardUpsertWithWhereUniqueWithoutRoleInput = {
+    where: m_dashboardWhereUniqueInput
+    update: XOR<m_dashboardUpdateWithoutRoleInput, m_dashboardUncheckedUpdateWithoutRoleInput>
+    create: XOR<m_dashboardCreateWithoutRoleInput, m_dashboardUncheckedCreateWithoutRoleInput>
+  }
+
+  export type m_dashboardUpdateWithWhereUniqueWithoutRoleInput = {
+    where: m_dashboardWhereUniqueInput
+    data: XOR<m_dashboardUpdateWithoutRoleInput, m_dashboardUncheckedUpdateWithoutRoleInput>
+  }
+
+  export type m_dashboardUpdateManyWithWhereWithoutRoleInput = {
+    where: m_dashboardScalarWhereInput
+    data: XOR<m_dashboardUpdateManyMutationInput, m_dashboardUncheckedUpdateManyWithoutRoleInput>
+  }
+
+  export type m_dashboardScalarWhereInput = {
+    AND?: m_dashboardScalarWhereInput | m_dashboardScalarWhereInput[]
+    OR?: m_dashboardScalarWhereInput[]
+    NOT?: m_dashboardScalarWhereInput | m_dashboardScalarWhereInput[]
+    id?: UuidFilter<"m_dashboard"> | string
+    m_role_id?: UuidNullableFilter<"m_dashboard"> | string | null
+    nama_dashboard?: StringFilter<"m_dashboard"> | string
+    deskripsi?: StringNullableFilter<"m_dashboard"> | string | null
+    config?: JsonFilter<"m_dashboard">
+    is_active?: BoolFilter<"m_dashboard"> | boolean
+    createdAt?: DateTimeFilter<"m_dashboard"> | Date | string
+    updatedAt?: DateTimeFilter<"m_dashboard"> | Date | string
+  }
+
   export type m_roleCreateWithoutM_role_dsInput = {
     id?: string
     nama_role: string
@@ -56533,6 +58211,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: user_defaultCreateNestedManyWithoutRoleInput
+    dashboards?: m_dashboardCreateNestedManyWithoutRoleInput
   }
 
   export type m_roleUncheckedCreateWithoutM_role_dsInput = {
@@ -56545,6 +58224,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     users?: user_defaultUncheckedCreateNestedManyWithoutRoleInput
+    dashboards?: m_dashboardUncheckedCreateNestedManyWithoutRoleInput
   }
 
   export type m_roleCreateOrConnectWithoutM_role_dsInput = {
@@ -56608,6 +58288,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: user_defaultUpdateManyWithoutRoleNestedInput
+    dashboards?: m_dashboardUpdateManyWithoutRoleNestedInput
   }
 
   export type m_roleUncheckedUpdateWithoutM_role_dsInput = {
@@ -56620,6 +58301,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     users?: user_defaultUncheckedUpdateManyWithoutRoleNestedInput
+    dashboards?: m_dashboardUncheckedUpdateManyWithoutRoleNestedInput
   }
 
   export type m_menuUpsertWithoutPermissionsInput = {
@@ -56673,6 +58355,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     m_role_ds?: m_role_dCreateNestedManyWithoutM_roleInput
+    dashboards?: m_dashboardCreateNestedManyWithoutRoleInput
   }
 
   export type m_roleUncheckedCreateWithoutUsersInput = {
@@ -56685,6 +58368,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     m_role_ds?: m_role_dUncheckedCreateNestedManyWithoutM_roleInput
+    dashboards?: m_dashboardUncheckedCreateNestedManyWithoutRoleInput
   }
 
   export type m_roleCreateOrConnectWithoutUsersInput = {
@@ -57257,6 +58941,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     m_role_ds?: m_role_dUpdateManyWithoutM_roleNestedInput
+    dashboards?: m_dashboardUpdateManyWithoutRoleNestedInput
   }
 
   export type m_roleUncheckedUpdateWithoutUsersInput = {
@@ -57269,6 +58954,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     m_role_ds?: m_role_dUncheckedUpdateManyWithoutM_roleNestedInput
+    dashboards?: m_dashboardUncheckedUpdateManyWithoutRoleNestedInput
   }
 
   export type auth_sessionUpsertWithWhereUniqueWithoutUserInput = {
@@ -65640,6 +67326,74 @@ export namespace Prisma {
     adj_details?: t_stock_adjustment_dUncheckedUpdateManyWithoutItemNestedInput
   }
 
+  export type m_roleCreateWithoutDashboardsInput = {
+    id?: string
+    nama_role: string
+    kode_role?: string | null
+    catatan?: string | null
+    system_key?: string | null
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    m_role_ds?: m_role_dCreateNestedManyWithoutM_roleInput
+    users?: user_defaultCreateNestedManyWithoutRoleInput
+  }
+
+  export type m_roleUncheckedCreateWithoutDashboardsInput = {
+    id?: string
+    nama_role: string
+    kode_role?: string | null
+    catatan?: string | null
+    system_key?: string | null
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    m_role_ds?: m_role_dUncheckedCreateNestedManyWithoutM_roleInput
+    users?: user_defaultUncheckedCreateNestedManyWithoutRoleInput
+  }
+
+  export type m_roleCreateOrConnectWithoutDashboardsInput = {
+    where: m_roleWhereUniqueInput
+    create: XOR<m_roleCreateWithoutDashboardsInput, m_roleUncheckedCreateWithoutDashboardsInput>
+  }
+
+  export type m_roleUpsertWithoutDashboardsInput = {
+    update: XOR<m_roleUpdateWithoutDashboardsInput, m_roleUncheckedUpdateWithoutDashboardsInput>
+    create: XOR<m_roleCreateWithoutDashboardsInput, m_roleUncheckedCreateWithoutDashboardsInput>
+    where?: m_roleWhereInput
+  }
+
+  export type m_roleUpdateToOneWithWhereWithoutDashboardsInput = {
+    where?: m_roleWhereInput
+    data: XOR<m_roleUpdateWithoutDashboardsInput, m_roleUncheckedUpdateWithoutDashboardsInput>
+  }
+
+  export type m_roleUpdateWithoutDashboardsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama_role?: StringFieldUpdateOperationsInput | string
+    kode_role?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    system_key?: NullableStringFieldUpdateOperationsInput | string | null
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    m_role_ds?: m_role_dUpdateManyWithoutM_roleNestedInput
+    users?: user_defaultUpdateManyWithoutRoleNestedInput
+  }
+
+  export type m_roleUncheckedUpdateWithoutDashboardsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama_role?: StringFieldUpdateOperationsInput | string
+    kode_role?: NullableStringFieldUpdateOperationsInput | string | null
+    catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    system_key?: NullableStringFieldUpdateOperationsInput | string | null
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    m_role_ds?: m_role_dUncheckedUpdateManyWithoutM_roleNestedInput
+    users?: user_defaultUncheckedUpdateManyWithoutRoleNestedInput
+  }
+
   export type m_role_dCreateManyM_menuInput = {
     id?: string
     m_role_id: string
@@ -65696,6 +67450,16 @@ export namespace Prisma {
     username: string
     password_hash: string
     catatan?: string | null
+    is_active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type m_dashboardCreateManyRoleInput = {
+    id?: string
+    nama_dashboard: string
+    deskripsi?: string | null
+    config: JsonNullValueInput | InputJsonValue
     is_active?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -65787,6 +67551,36 @@ export namespace Prisma {
     username?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     catatan?: NullableStringFieldUpdateOperationsInput | string | null
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type m_dashboardUpdateWithoutRoleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama_dashboard?: StringFieldUpdateOperationsInput | string
+    deskripsi?: NullableStringFieldUpdateOperationsInput | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type m_dashboardUncheckedUpdateWithoutRoleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama_dashboard?: StringFieldUpdateOperationsInput | string
+    deskripsi?: NullableStringFieldUpdateOperationsInput | string | null
+    config?: JsonNullValueInput | InputJsonValue
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type m_dashboardUncheckedUpdateManyWithoutRoleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    nama_dashboard?: StringFieldUpdateOperationsInput | string
+    deskripsi?: NullableStringFieldUpdateOperationsInput | string | null
+    config?: JsonNullValueInput | InputJsonValue
     is_active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

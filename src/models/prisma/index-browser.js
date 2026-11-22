@@ -536,9 +536,24 @@ exports.Prisma.T_pos_order_dScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.M_dashboardScalarFieldEnum = {
+  id: 'id',
+  m_role_id: 'm_role_id',
+  nama_dashboard: 'nama_dashboard',
+  deskripsi: 'deskripsi',
+  config: 'config',
+  is_active: 'is_active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -549,6 +564,12 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 
 
@@ -584,7 +605,8 @@ exports.Prisma.ModelName = {
   t_stock_adjustment_d: 't_stock_adjustment_d',
   t_cashier_shift: 't_cashier_shift',
   t_pos_order: 't_pos_order',
-  t_pos_order_d: 't_pos_order_d'
+  t_pos_order_d: 't_pos_order_d',
+  m_dashboard: 'm_dashboard'
 };
 
 /**
