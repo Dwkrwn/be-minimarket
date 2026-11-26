@@ -12,12 +12,14 @@ const damagedReportRoles = requireRoles("GUDANG", "ADMIN", "SUPER_ADMIN");
 
 // 1.2 Kategori & Rak (/inventory/master/category-racks)
 router.get("/category-racks", controller.getCategoryRacks);
+router.get("/category-racks/:id", validateGuidParam("kategori-rak"), controller.getCategoryRackById);
 router.post("/category-racks", adminOnly, controller.postCategoryRack);
 router.put("/category-racks/:id", validateGuidParam("kategori-rak"), adminOnly, controller.putCategoryRack);
 router.delete("/category-racks/:id", validateGuidParam("kategori-rak"), adminOnly, controller.deleteCategoryRack);
 
 // 1.3 Satuan & Konversi (/inventory/master/uoms)
 router.get("/uoms", controller.getUoms);
+router.get("/uoms/:id", validateGuidParam("uom"), controller.getUomById);
 router.post("/uoms", adminOnly, controller.postUom);
 router.put("/uoms/:id", validateGuidParam("uom"), adminOnly, controller.putUom);
 router.delete("/uoms/:id", validateGuidParam("uom"), adminOnly, controller.deleteUom);

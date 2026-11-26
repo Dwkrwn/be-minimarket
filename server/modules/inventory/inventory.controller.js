@@ -11,6 +11,12 @@ export const getCategoryRacks = wrap(async (req, res) => {
   res.json({ status: "success", data });
 });
 
+export const getCategoryRackById = wrap(async (req, res) => {
+  const data = await inventoryService.getCategoryRackById(req.params.id);
+  if (!data) return res.status(404).json({ status: "error", message: "Kategori/Rak tidak ditemukan" });
+  res.json({ status: "success", data });
+});
+
 export const postCategoryRack = wrap(async (req, res) => {
   const data = await inventoryService.createCategoryRack(req.body);
   res.status(201).json({ status: "success", message: "Kategori/Rak berhasil dibuat", data });
@@ -29,6 +35,12 @@ export const deleteCategoryRack = wrap(async (req, res) => {
 // 1.3 Satuan & Konversi
 export const getUoms = wrap(async (req, res) => {
   const data = await inventoryService.listUoms(req.query);
+  res.json({ status: "success", data });
+});
+
+export const getUomById = wrap(async (req, res) => {
+  const data = await inventoryService.getUomById(req.params.id);
+  if (!data) return res.status(404).json({ status: "error", message: "Satuan UOM tidak ditemukan" });
   res.json({ status: "success", data });
 });
 

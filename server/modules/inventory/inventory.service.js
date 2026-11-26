@@ -36,6 +36,12 @@ export async function listCategoryRacks(query = {}) {
   });
 }
 
+export async function getCategoryRackById(id) {
+  return await prisma.m_category_rack.findUnique({
+    where: { id },
+  });
+}
+
 export async function createCategoryRack(data) {
   const { kode, nama, tipe_zona, lokasi, catatan } = data;
   if (!["GUDANG", "RAK"].includes(tipe_zona?.toUpperCase())) {
@@ -81,6 +87,12 @@ export async function listUoms(query = {}) {
   return await prisma.m_uom.findMany({
     where,
     orderBy: { kode_uom: "asc" },
+  });
+}
+
+export async function getUomById(id) {
+  return await prisma.m_uom.findUnique({
+    where: { id },
   });
 }
 
