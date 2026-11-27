@@ -17,6 +17,11 @@ export const getCategoryRackById = wrap(async (req, res) => {
   res.json({ status: "success", data });
 });
 
+export const getNextCategoryRackCode = wrap(async (req, res) => {
+  const kode = await inventoryService.generateCategoryRackCode(req.query.tipe_zona);
+  res.json({ status: "success", data: { kode } });
+});
+
 export const postCategoryRack = wrap(async (req, res) => {
   const data = await inventoryService.createCategoryRack(req.body);
   res.status(201).json({ status: "success", message: "Kategori/Rak berhasil dibuat", data });

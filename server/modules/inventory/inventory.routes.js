@@ -11,6 +11,7 @@ const warehouseRoles = requireRoles("GUDANG", "ADMIN", "SUPER_ADMIN");
 const damagedReportRoles = requireRoles("GUDANG", "ADMIN", "SUPER_ADMIN");
 
 // 1.2 Kategori & Rak (/inventory/master/category-racks)
+router.get("/category-racks/next-code", controller.getNextCategoryRackCode);
 router.get("/category-racks", controller.getCategoryRacks);
 router.get("/category-racks/:id", validateGuidParam("kategori-rak"), controller.getCategoryRackById);
 router.post("/category-racks", adminOnly, controller.postCategoryRack);

@@ -42,16 +42,57 @@ export async function getCategoryRackById(id) {
   });
 }
 
+export async function generateCategoryRackCode(tipe_zona) {
+  const normalizedType = String(tipe_zona || "RAK").toUpperCase();
+  const prefix = normalizedType === "GUDANG" ? "GDG" : "RAK";
+
+  const records = await prisma.m_category_rack.findMany({
+    where: {
+      tipe_zona: normalizedType,
+      kode: {
+        startsWith: `${prefix}-`,
+      },
+    },
+    select: { kode: true },
+  });
+
+  const regex = new RegExp(`^${prefix}-(\\d+)$`, "i");
+  const usedNumbers = new Set();
+  for (const r of records) {
+    const match = r.kode?.match(regex);
+    if (match && match[1]) {
+      usedNumbers.add(parseInt(match[1], 10));
+    }
+  }
+
+  // Cari angka bulat positif terkecil (mulai dari 1) yang belum terpakai (First Missing Gap)
+  let nextNumber = 1;
+  while (usedNumbers.has(nextNumber)) {
+    nextNumber++;
+  }
+
+  return `${prefix}-${String(nextNumber).padStart(3, "0")}`;
+}
+
 export async function createCategoryRack(data) {
-  const { kode, nama, tipe_zona, lokasi, catatan } = data;
+  let { kode, nama, tipe_zona, lokasi, catatan } = data;
   if (!["GUDANG", "RAK"].includes(tipe_zona?.toUpperCase())) {
     fail(400, "Tipe zona harus bernilai 'GUDANG' atau 'RAK'");
   }
+  const normalizedType = tipe_zona.toUpperCase();
+
+  // Auto-generate kode jika kosong atau bernilai "AUTO"
+  if (!kode || !String(kode).trim() || String(kode).trim().toUpperCase() === "AUTO") {
+    kode = await generateCategoryRackCode(normalizedType);
+  } else {
+    kode = String(kode).trim();
+  }
+
   return await prisma.m_category_rack.create({
     data: {
       kode,
       nama,
-      tipe_zona: tipe_zona.toUpperCase(),
+      tipe_zona: normalizedType,
       lokasi,
       catatan,
     },
