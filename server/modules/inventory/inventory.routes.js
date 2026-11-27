@@ -19,6 +19,7 @@ router.put("/category-racks/:id", validateGuidParam("kategori-rak"), adminOnly, 
 router.delete("/category-racks/:id", validateGuidParam("kategori-rak"), adminOnly, controller.deleteCategoryRack);
 
 // 1.3 Satuan & Konversi (/inventory/master/uoms)
+router.get("/uoms/next-code", controller.getNextUomCode);
 router.get("/uoms", controller.getUoms);
 router.get("/uoms/:id", validateGuidParam("uom"), controller.getUomById);
 router.post("/uoms", adminOnly, controller.postUom);

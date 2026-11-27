@@ -137,17 +137,65 @@ export async function getUomById(id) {
   });
 }
 
+export async function generateUomCode(satuan_beli) {
+  const cleanPrefix = String(satuan_beli || "UOM")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "") || "UOM";
+
+  const prefix = cleanPrefix;
+
+  const records = await prisma.m_uom.findMany({
+    where: {
+      kode_uom: {
+        startsWith: `${prefix}-`,
+      },
+    },
+    select: { kode_uom: true },
+  });
+
+  const regex = new RegExp(`^${prefix}-(\\d+)$`, "i");
+  const usedNumbers = new Set();
+  for (const r of records) {
+    const match = r.kode_uom?.match(regex);
+    if (match && match[1]) {
+      usedNumbers.add(parseInt(match[1], 10));
+    }
+  }
+
+  let nextNumber = 1;
+  while (usedNumbers.has(nextNumber)) {
+    nextNumber++;
+  }
+
+  return `${prefix}-${String(nextNumber).padStart(3, "0")}`;
+}
+
 export async function createUom(data) {
-  const { kode_uom, nama_uom, satuan_dasar = "Pcs", satuan_beli, rasio_konversi, catatan } = data;
+  let { kode_uom, nama_uom, satuan_dasar = "Pcs", satuan_beli, rasio_konversi, catatan } = data;
   if (!rasio_konversi || rasio_konversi < 1) {
     fail(400, "Rasio konversi Kardus ke Pcs harus bernilai minimal 1");
   }
+  if (!satuan_beli || !String(satuan_beli).trim()) {
+    fail(400, "Satuan beli wajib diisi");
+  }
+
+  if (!kode_uom || !String(kode_uom).trim() || String(kode_uom).trim().toUpperCase() === "AUTO") {
+    kode_uom = await generateUomCode(satuan_beli);
+  } else {
+    kode_uom = String(kode_uom).trim();
+  }
+
+  if (!nama_uom || !String(nama_uom).trim()) {
+    nama_uom = `${String(satuan_beli).trim()} ${rasio_konversi} ${String(satuan_dasar).trim()}`;
+  }
+
   return await prisma.m_uom.create({
     data: {
       kode_uom,
-      nama_uom,
-      satuan_dasar,
-      satuan_beli,
+      nama_uom: String(nama_uom).trim(),
+      satuan_dasar: String(satuan_dasar).trim(),
+      satuan_beli: String(satuan_beli).trim(),
       rasio_konversi: Number(rasio_konversi),
       catatan,
     },

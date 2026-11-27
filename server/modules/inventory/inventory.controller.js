@@ -38,6 +38,11 @@ export const deleteCategoryRack = wrap(async (req, res) => {
 });
 
 // 1.3 Satuan & Konversi
+export const getNextUomCode = wrap(async (req, res) => {
+  const kode = await inventoryService.generateUomCode(req.query.satuan_beli);
+  res.json({ status: "success", data: { kode } });
+});
+
 export const getUoms = wrap(async (req, res) => {
   const data = await inventoryService.listUoms(req.query);
   res.json({ status: "success", data });
