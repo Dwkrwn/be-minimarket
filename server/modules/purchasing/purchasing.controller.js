@@ -118,6 +118,14 @@ export const getNextGoodsReceiptNumber = wrap(async (req, res) => {
   res.json({ status: "success", data: { no_gr } });
 });
 
+export const getNextDeliveryNoteNumber = wrap(async (req, res) => {
+  const no_surat_jalan = await purchasingService.generateDeliveryNoteNumber({
+    po_id: req.query.po_id,
+    supplier_id: req.query.supplier_id,
+  });
+  res.json({ status: "success", data: { no_surat_jalan } });
+});
+
 export const getGoodsReceipts = wrap(async (req, res) => {
   const data = await purchasingService.listGoodsReceipts(req.query);
   res.json({ status: "success", data });

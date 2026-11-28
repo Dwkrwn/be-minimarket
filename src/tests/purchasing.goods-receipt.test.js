@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { executeGoodsReceiptTransaction } from "../../server/modules/purchasing/purchasing.service.js";
+import {
+  executeGoodsReceiptTransaction,
+  generateDeliveryNoteNumber,
+} from "../../server/modules/purchasing/purchasing.service.js";
 
 const PO_ID = "11111111-1111-4111-8111-111111111111";
 const ITEM_A = "22222222-2222-4222-8222-222222222222";
@@ -246,4 +249,68 @@ test("GR menolak format id tidak valid sebelum query DB", async () => {
     ),
     (error) => error.status === 400,
   );
+});
+
+test("generateDeliveryNoteNumber membuat nomor SJ per supplier dengan pola '-' dan first-missing-gap", async () => {
+  const SUP_A = "aaaa1111-1111-4111-8111-111111111111";
+  const SUP_B = "bbbb2222-2222-4222-8222-222222222222";
+  const existing = [
+    { supplier_id: SUP_A, no_surat_jalan: "SJ-SUP-001-001" },
+    { supplier_id: SUP_A, no_surat_jalan: "SJ-SUP-001-002" },
+    { supplier_id: SUP_A, no_surat_jalan: "SJ-SUP-001-004" },
+    { supplier_id: SUP_B, no_surat_jalan: "SJ-SUP-002-001" },
+  ];
+
+  const fakeClient = {
+    m_supplier: {
+      findUnique: async ({ where }) => {
+        if (where.id === SUP_A) return { id: SUP_A, kode_supplier: "SUP-001" };
+        if (where.id === SUP_B) return { id: SUP_B, kode_supplier: "SUP-002" };
+        return null;
+      },
+    },
+    t_goods_receipt: {
+      findMany: async ({ where }) => {
+        const supId = where?.po?.supplier_id;
+        const prefix = where?.no_surat_jalan?.startsWith || "";
+        return existing.filter(
+          (row) =>
+            (!supId || row.supplier_id === supId) &&
+            row.no_surat_jalan.startsWith(prefix),
+        );
+      },
+    },
+  };
+
+  const nextA = await generateDeliveryNoteNumber({ supplier_id: SUP_A }, fakeClient);
+  const nextB = await generateDeliveryNoteNumber({ supplier_id: SUP_B }, fakeClient);
+
+  assert.equal(nextA, "SJ-SUP-001-003");
+  assert.equal(nextB, "SJ-SUP-002-002");
+});
+
+test("GR otomatis mengisi no_surat_jalan sesuai supplier PO jika payload kosong", async () => {
+  const SUP_A = "aaaa1111-1111-4111-8111-111111111111";
+  const po = buildPo({
+    supplier_id: SUP_A,
+    supplier: { id: SUP_A, kode_supplier: "SUP-007", nama_supplier: "PT Maju" },
+  });
+  const { state, client } = createFakeTx({
+    po,
+    priorReceipts: [{ id: "gr-1", no_surat_jalan: "SJ-SUP-007-001", details: [] }],
+  });
+
+  const result = await executeGoodsReceiptTransaction(
+    {
+      po_id: PO_ID,
+      no_gr: "GR-001",
+      no_surat_jalan: "",
+      items: [{ item_id: ITEM_B, qty_bagus_pcs: 10 }],
+    },
+    "user-1",
+    client,
+  );
+
+  assert.equal(state.gr.no_surat_jalan, "SJ-SUP-007-002");
+  assert.equal(result.no_surat_jalan, "SJ-SUP-007-002");
 });

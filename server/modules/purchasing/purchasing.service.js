@@ -47,20 +47,12 @@ export async function listSuppliers(query = {}) {
   });
 }
 
-export async function generateSupplierCode() {
-  const records = await prisma.m_supplier.findMany({
-    where: {
-      kode_supplier: {
-        startsWith: "SUP-",
-      },
-    },
-    select: { kode_supplier: true },
-  });
-
-  const regex = /^SUP-(\d+)$/i;
+function formatNextMissingCode(records, field, prefix) {
+  const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`^${escapedPrefix}(\\d+)$`, "i");
   const usedNumbers = new Set();
   for (const r of records) {
-    const match = r.kode_supplier?.match(regex);
+    const match = r?.[field]?.match(regex);
     if (match && match[1]) {
       usedNumbers.add(parseInt(match[1], 10));
     }
@@ -71,7 +63,21 @@ export async function generateSupplierCode() {
     nextNumber++;
   }
 
-  return `SUP-${String(nextNumber).padStart(3, "0")}`;
+  return `${prefix}${String(nextNumber).padStart(3, "0")}`;
+}
+
+export async function generateSupplierCode() {
+  const prefix = "SUP-";
+  const records = await prisma.m_supplier.findMany({
+    where: {
+      kode_supplier: {
+        startsWith: prefix,
+      },
+    },
+    select: { kode_supplier: true },
+  });
+
+  return formatNextMissingCode(records, "kode_supplier", prefix);
 }
 
 export async function createSupplier(data) {
@@ -790,30 +796,72 @@ export async function trackPurchaseOrder(id) {
 // 2. Status PO di 2.3 berubah menjadi 🟢 Selesai (atau 🟠 Diterima Sebagian)
 // 3. Angka penerimaan bagus langsung disalurkan ke 4.1 Verifikasi Nota
 export async function generateGoodsReceiptNumber() {
+  const prefix = "GR-";
   const records = await prisma.t_goods_receipt.findMany({
     where: {
       no_gr: {
-        startsWith: "GR-",
+        startsWith: prefix,
       },
     },
     select: { no_gr: true },
   });
 
-  const regex = /^GR-(\d+)$/i;
-  const usedNumbers = new Set();
-  for (const r of records) {
-    const match = r.no_gr?.match(regex);
-    if (match && match[1]) {
-      usedNumbers.add(parseInt(match[1], 10));
+  return formatNextMissingCode(records, "no_gr", prefix);
+}
+
+export async function generateDeliveryNoteNumber(
+  { po_id, supplier_id, supplier: knownSupplier } = {},
+  client = prisma,
+) {
+  let supplier = knownSupplier || null;
+
+  if (!supplier && supplier_id) {
+    if (!UUID_PATTERN.test(String(supplier_id))) {
+      fail(400, "Supplier tidak valid");
     }
+    supplier = await client.m_supplier.findUnique({
+      where: { id: supplier_id },
+      select: { id: true, kode_supplier: true },
+    });
+    if (!supplier) fail(404, "Supplier tidak ditemukan");
+  } else if (!supplier && po_id) {
+    if (!UUID_PATTERN.test(String(po_id))) {
+      fail(400, "Purchase Order tidak valid");
+    }
+    const po = await client.t_purchase_order.findUnique({
+      where: { id: po_id },
+      select: {
+        supplier_id: true,
+        supplier: { select: { id: true, kode_supplier: true } },
+      },
+    });
+    if (!po) fail(404, "Purchase Order tidak ditemukan");
+    supplier = po.supplier;
   }
 
-  let nextNumber = 1;
-  while (usedNumbers.has(nextNumber)) {
-    nextNumber++;
+  if (!supplier) {
+    fail(400, "Purchase Order atau Supplier wajib dipilih untuk membuat nomor surat jalan");
   }
 
-  return `GR-${String(nextNumber).padStart(3, "0")}`;
+  const cleanSupplierCode =
+    String(supplier.kode_supplier || "SUP")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "SUP";
+
+  const prefix = `SJ-${cleanSupplierCode}-`;
+  const records = await client.t_goods_receipt.findMany({
+    where: {
+      ...(supplier.id ? { po: { supplier_id: supplier.id } } : {}),
+      no_surat_jalan: {
+        startsWith: prefix,
+      },
+    },
+    select: { no_surat_jalan: true },
+  });
+
+  return formatNextMissingCode(records, "no_surat_jalan", prefix);
 }
 
 export async function executeGoodsReceiptTransaction(payload, user_id, client = prisma) {
@@ -887,11 +935,22 @@ export async function executeGoodsReceiptTransaction(payload, user_id, client = 
       no_gr = await generateGoodsReceiptNumber();
     }
 
+    let finalNoSuratJalan = no_surat_jalan ? String(no_surat_jalan).trim() : "";
+    if (!finalNoSuratJalan) {
+      finalNoSuratJalan = await generateDeliveryNoteNumber(
+        {
+          supplier_id: po.supplier_id,
+          supplier: po.supplier || { id: po.supplier_id, kode_supplier: "SUP" },
+        },
+        tx,
+      );
+    }
+
     const goodsReceipt = await tx.t_goods_receipt.create({
       data: {
         no_gr,
         po_id,
-        no_surat_jalan,
+        no_surat_jalan: finalNoSuratJalan,
         status: "RECEIVED",
         catatan,
         user_id,
@@ -933,7 +992,7 @@ export async function executeGoodsReceiptTransaction(payload, user_id, client = 
             saldo_akhir: updatedGudangStock.qty,
             location: "GUDANG",
             user_id,
-            keterangan: `Penerimaan Barang Masuk (PO: ${po.no_po}, SJ: ${no_surat_jalan || "-"}) [Ditolak: ${line.qty_ditolak_pcs} Pcs]`,
+            keterangan: `Penerimaan Barang Masuk (PO: ${po.no_po}, SJ: ${finalNoSuratJalan || "-"}) [Ditolak: ${line.qty_ditolak_pcs} Pcs]`,
           },
         });
       }

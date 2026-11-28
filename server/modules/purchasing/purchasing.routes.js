@@ -50,6 +50,7 @@ router.get("/purchase-orders/:id/tracking", validateGuidParam("po"), controller.
 // -----------------------------------------------------------------------------
 // 3.1 Input Barang Masuk / Goods Receipt (/purchasing/receiving/goods-receipts)
 router.get("/goods-receipts/next-number", controller.getNextGoodsReceiptNumber);
+router.get("/goods-receipts/next-surat-jalan", controller.getNextDeliveryNoteNumber);
 router.get("/goods-receipts", controller.getGoodsReceipts);
 router.get("/goods-receipts/:id", validateGuidParam("goods-receipt"), controller.getGoodsReceiptDetail);
 router.post("/goods-receipts", purchasingRoles, controller.postGoodsReceipt);
