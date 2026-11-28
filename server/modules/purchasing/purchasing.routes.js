@@ -15,6 +15,7 @@ const purchasingRoles = requireRoles("ADMIN", "SUPER_ADMIN", "GUDANG");
 // TAHAP 1: PERSIAPAN DATA PEMASOK & HARGA MODAL (KELOMPOK 1)
 // -----------------------------------------------------------------------------
 // 1.1 Daftar Supplier (/purchasing/master/suppliers)
+router.get("/suppliers/next-code", controller.getNextSupplierCode);
 router.get("/suppliers", controller.getSuppliers);
 router.get("/suppliers/:id", validateGuidParam("supplier"), controller.getSupplierDetail);
 router.post("/suppliers", adminOnly, controller.postSupplier);
@@ -23,7 +24,9 @@ router.delete("/suppliers/:id", validateGuidParam("supplier"), adminOnly, contro
 
 // 1.2 Katalog Harga & Produk Supplier (/purchasing/master/supplier-catalogs)
 router.get("/supplier-catalogs", controller.getSupplierCatalogs);
+router.get("/supplier-catalogs/:id", validateGuidParam("katalog"), controller.getSupplierCatalogDetail);
 router.post("/supplier-catalogs", adminOnly, controller.postSupplierCatalog);
+router.put("/supplier-catalogs/:id", validateGuidParam("katalog"), adminOnly, controller.putSupplierCatalog);
 router.delete("/supplier-catalogs/:id", validateGuidParam("katalog"), adminOnly, controller.deleteSupplierCatalog);
 
 // -----------------------------------------------------------------------------
@@ -46,6 +49,7 @@ router.get("/purchase-orders/:id/tracking", validateGuidParam("po"), controller.
 // TAHAP 3: PENERIMAAN FISIK DI GUDANG & RETUR BARANG RUSAK (KELOMPOK 3)
 // -----------------------------------------------------------------------------
 // 3.1 Input Barang Masuk / Goods Receipt (/purchasing/receiving/goods-receipts)
+router.get("/goods-receipts/next-number", controller.getNextGoodsReceiptNumber);
 router.get("/goods-receipts", controller.getGoodsReceipts);
 router.get("/goods-receipts/:id", validateGuidParam("goods-receipt"), controller.getGoodsReceiptDetail);
 router.post("/goods-receipts", purchasingRoles, controller.postGoodsReceipt);

@@ -47,8 +47,35 @@ export async function listSuppliers(query = {}) {
   });
 }
 
+export async function generateSupplierCode() {
+  const records = await prisma.m_supplier.findMany({
+    where: {
+      kode_supplier: {
+        startsWith: "SUP-",
+      },
+    },
+    select: { kode_supplier: true },
+  });
+
+  const regex = /^SUP-(\d+)$/i;
+  const usedNumbers = new Set();
+  for (const r of records) {
+    const match = r.kode_supplier?.match(regex);
+    if (match && match[1]) {
+      usedNumbers.add(parseInt(match[1], 10));
+    }
+  }
+
+  let nextNumber = 1;
+  while (usedNumbers.has(nextNumber)) {
+    nextNumber++;
+  }
+
+  return `SUP-${String(nextNumber).padStart(3, "0")}`;
+}
+
 export async function createSupplier(data) {
-  const {
+  let {
     kode_supplier,
     nama_supplier,
     kontak_sales,
@@ -59,14 +86,20 @@ export async function createSupplier(data) {
     catatan,
   } = data;
 
-  if (!kode_supplier || !nama_supplier) {
-    fail(400, "Kode supplier dan nama supplier wajib diisi");
+  if (!kode_supplier || !String(kode_supplier).trim()) {
+    kode_supplier = await generateSupplierCode();
+  } else {
+    kode_supplier = String(kode_supplier).trim();
+  }
+
+  if (!nama_supplier || !String(nama_supplier).trim()) {
+    fail(400, "Nama supplier wajib diisi");
   }
 
   return await prisma.m_supplier.create({
     data: {
       kode_supplier,
-      nama_supplier,
+      nama_supplier: String(nama_supplier).trim(),
       kontak_sales,
       no_telp,
       no_wa,
@@ -188,6 +221,42 @@ export async function deleteSupplierCatalog(id) {
   return await prisma.m_supplier_catalog.delete({
     where: { id },
   });
+}
+
+export async function getSupplierCatalogById(id) {
+  const catalog = await prisma.m_supplier_catalog.findUnique({
+    where: { id },
+    include: {
+      supplier: true,
+      item: { include: { uom: true, category_rack: true } },
+    },
+  });
+  if (!catalog) fail(404, "Katalog harga supplier tidak ditemukan");
+  return catalog;
+}
+
+export async function updateSupplierCatalog(id, data) {
+  const { harga_modal, is_active } = data;
+  const updateData = {};
+  if (harga_modal !== undefined) {
+    if (Number(harga_modal) <= 0) fail(400, "Harga modal (HPP) harus lebih dari 0");
+    updateData.harga_modal = Number(harga_modal);
+  }
+  if (is_active !== undefined) {
+    updateData.is_active = Boolean(is_active);
+  }
+
+  const catalog = await prisma.m_supplier_catalog.update({
+    where: { id },
+    data: updateData,
+    include: {
+      supplier: true,
+      item: { include: { uom: true, category_rack: true } },
+    },
+  });
+
+  await syncAutoPrForItem(prisma, catalog.item_id);
+  return catalog;
 }
 
 // -----------------------------------------------------------------------------
@@ -720,6 +789,33 @@ export async function trackPurchaseOrder(id) {
 // 1. Stok di Inventory (t_stock & t_stock_card) otomatis bertambah sebanyak kuantitas diterima bagus
 // 2. Status PO di 2.3 berubah menjadi 🟢 Selesai (atau 🟠 Diterima Sebagian)
 // 3. Angka penerimaan bagus langsung disalurkan ke 4.1 Verifikasi Nota
+export async function generateGoodsReceiptNumber() {
+  const records = await prisma.t_goods_receipt.findMany({
+    where: {
+      no_gr: {
+        startsWith: "GR-",
+      },
+    },
+    select: { no_gr: true },
+  });
+
+  const regex = /^GR-(\d+)$/i;
+  const usedNumbers = new Set();
+  for (const r of records) {
+    const match = r.no_gr?.match(regex);
+    if (match && match[1]) {
+      usedNumbers.add(parseInt(match[1], 10));
+    }
+  }
+
+  let nextNumber = 1;
+  while (usedNumbers.has(nextNumber)) {
+    nextNumber++;
+  }
+
+  return `GR-${String(nextNumber).padStart(3, "0")}`;
+}
+
 export async function executeGoodsReceiptTransaction(payload, user_id, client = prisma) {
   const { po_id, no_surat_jalan, catatan, items } = payload;
   if (!po_id) fail(400, "Purchase Order wajib dipilih untuk penerimaan barang");
@@ -786,7 +882,10 @@ export async function executeGoodsReceiptTransaction(payload, user_id, client = 
       receivedQtyByItem,
     });
 
-    const no_gr = `GR-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    let no_gr = payload.no_gr ? String(payload.no_gr).trim() : null;
+    if (!no_gr) {
+      no_gr = await generateGoodsReceiptNumber();
+    }
 
     const goodsReceipt = await tx.t_goods_receipt.create({
       data: {

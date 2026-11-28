@@ -10,6 +10,11 @@ import * as purchasingService from "./purchasing.service.js";
 // -----------------------------------------------------------------------------
 
 // 1.1 Daftar Supplier
+export const getNextSupplierCode = wrap(async (req, res) => {
+  const kode = await purchasingService.generateSupplierCode();
+  res.json({ status: "success", data: { kode } });
+});
+
 export const getSuppliers = wrap(async (req, res) => {
   const data = await purchasingService.listSuppliers(req.query);
   res.json({ status: "success", data });
@@ -41,9 +46,19 @@ export const getSupplierCatalogs = wrap(async (req, res) => {
   res.json({ status: "success", data });
 });
 
+export const getSupplierCatalogDetail = wrap(async (req, res) => {
+  const data = await purchasingService.getSupplierCatalogById(req.params.id);
+  res.json({ status: "success", data });
+});
+
 export const postSupplierCatalog = wrap(async (req, res) => {
   const data = await purchasingService.createOrUpdateSupplierCatalog(req.body);
   res.status(201).json({ status: "success", message: "Harga modal (HPP) distributor berhasil disimpan", data });
+});
+
+export const putSupplierCatalog = wrap(async (req, res) => {
+  const data = await purchasingService.updateSupplierCatalog(req.params.id, req.body);
+  res.json({ status: "success", message: "Harga modal (HPP) distributor berhasil diperbarui", data });
 });
 
 export const deleteSupplierCatalog = wrap(async (req, res) => {
@@ -98,6 +113,11 @@ export const getPoTracking = wrap(async (req, res) => {
 // -----------------------------------------------------------------------------
 
 // 3.1 Input Barang Masuk (Goods Receipt)
+export const getNextGoodsReceiptNumber = wrap(async (req, res) => {
+  const no_gr = await purchasingService.generateGoodsReceiptNumber();
+  res.json({ status: "success", data: { no_gr } });
+});
+
 export const getGoodsReceipts = wrap(async (req, res) => {
   const data = await purchasingService.listGoodsReceipts(req.query);
   res.json({ status: "success", data });

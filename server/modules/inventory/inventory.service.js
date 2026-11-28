@@ -336,12 +336,82 @@ export async function createItem(data) {
 }
 
 export async function updateItem(id, data) {
-  const item = await prisma.m_item.update({
-    where: { id },
-    data,
+  const {
+    barcode,
+    nama_barang,
+    category_rack_id,
+    uom_id,
+    harga_modal,
+    harga_jual,
+    catatan,
+    is_active,
+    lead_time_days,
+    safety_stock_pcs,
+    max_stock_pcs,
+  } = data;
+
+  const itemData = {};
+  if (barcode !== undefined) itemData.barcode = barcode;
+  if (nama_barang !== undefined) itemData.nama_barang = nama_barang;
+  if (category_rack_id !== undefined) itemData.category_rack_id = category_rack_id;
+  if (uom_id !== undefined) itemData.uom_id = uom_id;
+  if (harga_modal !== undefined) itemData.harga_modal = Number(harga_modal);
+  if (harga_jual !== undefined) itemData.harga_jual = Number(harga_jual);
+  if (catatan !== undefined) itemData.catatan = catatan;
+  if (is_active !== undefined) itemData.is_active = Boolean(is_active);
+
+  const updatedItem = await prisma.$transaction(async (tx) => {
+    const item = await tx.m_item.update({
+      where: { id },
+      data: itemData,
+    });
+
+    if (category_rack_id !== undefined) {
+      await tx.t_stock.updateMany({
+        where: { item_id: id },
+        data: { category_rack_id },
+      });
+    }
+
+    if (
+      lead_time_days !== undefined ||
+      safety_stock_pcs !== undefined ||
+      max_stock_pcs !== undefined
+    ) {
+      const ropData = await tx.m_item_rop.findUnique({ where: { item_id: id } });
+      const leadTime = lead_time_days !== undefined ? Number(lead_time_days) : (ropData?.lead_time_days || 3);
+      const safetyStock = safety_stock_pcs !== undefined ? Number(safety_stock_pcs) : (ropData?.safety_stock_pcs || 10);
+      const maxStock = max_stock_pcs !== undefined ? Number(max_stock_pcs) : (ropData?.max_stock_pcs || 100);
+      const avgSales = ropData ? Number(ropData.avg_daily_sales) : 0;
+      const rop_pcs = Math.ceil(avgSales * leadTime + safetyStock);
+
+      await tx.m_item_rop.upsert({
+        where: { item_id: id },
+        update: {
+          lead_time_days: leadTime,
+          safety_stock_pcs: safetyStock,
+          max_stock_pcs: maxStock,
+          rop_pcs,
+          last_calculated_at: new Date(),
+        },
+        create: {
+          item_id: id,
+          lead_time_days: leadTime,
+          safety_stock_pcs: safetyStock,
+          max_stock_pcs: maxStock,
+          rop_pcs,
+          avg_daily_sales: 0,
+          is_auto_pr: true,
+          last_calculated_at: new Date(),
+        },
+      });
+    }
+
+    return item;
   });
-  await syncAutoPrForItem(prisma, item.id);
-  return item;
+
+  await syncAutoPrForItem(prisma, updatedItem.id);
+  return updatedItem;
 }
 
 export async function deleteItem(id) {
