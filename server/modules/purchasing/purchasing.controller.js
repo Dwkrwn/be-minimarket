@@ -146,6 +146,11 @@ export const postGoodsReceipt = wrap(async (req, res) => {
 });
 
 // 3.2 Retur Pembelian (Barang Rusak / Expired)
+export const getNextPurchaseReturnNumber = wrap(async (req, res) => {
+  const no_retur = await purchasingService.generatePurchaseReturnNumber();
+  res.json({ status: "success", data: { no_retur } });
+});
+
 export const postPurchaseReturn = wrap(async (req, res) => {
   const data = await purchasingService.createPurchaseReturn(req.body, req.user?.id);
   res.status(201).json({

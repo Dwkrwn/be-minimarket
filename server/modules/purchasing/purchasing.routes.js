@@ -56,6 +56,7 @@ router.get("/goods-receipts/:id", validateGuidParam("goods-receipt"), controller
 router.post("/goods-receipts", purchasingRoles, controller.postGoodsReceipt);
 
 // 3.2 Retur Pembelian / Barang Rusak & Expired (/purchasing/receiving/purchase-returns)
+router.get("/purchase-returns/next-number", controller.getNextPurchaseReturnNumber);
 router.get("/purchase-returns", controller.getPurchaseReturns);
 router.post("/purchase-returns", purchasingRoles, controller.postPurchaseReturn);
 

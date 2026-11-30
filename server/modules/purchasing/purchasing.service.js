@@ -809,6 +809,20 @@ export async function generateGoodsReceiptNumber() {
   return formatNextMissingCode(records, "no_gr", prefix);
 }
 
+export async function generatePurchaseReturnNumber(client = prisma) {
+  const prefix = "RET-";
+  const records = await client.t_purchase_return.findMany({
+    where: {
+      no_retur: {
+        startsWith: prefix,
+      },
+    },
+    select: { no_retur: true },
+  });
+
+  return formatNextMissingCode(records, "no_retur", prefix);
+}
+
 export async function generateDeliveryNoteNumber(
   { po_id, supplier_id, supplier: knownSupplier } = {},
   client = prisma,
@@ -998,7 +1012,56 @@ export async function executeGoodsReceiptTransaction(payload, user_id, client = 
       }
     }
 
-    // 3. Evaluasi pemenuhan PO: jika seluruh kuantitas terpenuhi, ubah status PO
+    // 3. Otomatis buat Retur Pembelian jika terdapat barang yang ditolak saat penerimaan
+    const rejectedLines = lines.filter((line) => Number(line.qty_ditolak_pcs) > 0);
+    let autoPurchaseReturn = null;
+
+    if (rejectedLines.length > 0 && tx.t_purchase_return?.create) {
+      let no_retur;
+      try {
+        no_retur = await generatePurchaseReturnNumber(tx);
+      } catch (err) {
+        no_retur = `RET-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      }
+
+      let totalPotongan = 0;
+      const returnDetailsData = [];
+
+      for (const rej of rejectedLines) {
+        const hargaPcs = Number(rej.harga_satuan_pcs) || 0;
+        const subtotal = Number(rej.qty_ditolak_pcs) * hargaPcs;
+        totalPotongan += subtotal;
+
+        returnDetailsData.push({
+          item_id: rej.item_id,
+          qty_pcs: Number(rej.qty_ditolak_pcs),
+          harga_satuan_pcs: hargaPcs,
+          subtotal,
+        });
+      }
+
+      autoPurchaseReturn = await tx.t_purchase_return.create({
+        data: {
+          no_retur,
+          po_id: po.id,
+          supplier_id: po.supplier_id,
+          status: "ISSUED",
+          total_potongan: totalPotongan,
+          user_id,
+          catatan: `Retur otomatis penolakan barang saat penerimaan ${no_gr} (SJ: ${finalNoSuratJalan || "-"})`,
+          details: {
+            create: returnDetailsData,
+          },
+        },
+        include: {
+          details: { include: { item: true } },
+          supplier: true,
+          po: true,
+        },
+      });
+    }
+
+    // 4. Evaluasi pemenuhan PO: jika seluruh kuantitas terpenuhi, ubah status PO
     //    menjadi COMPLETED (🟢 Selesai), selain itu PARTIAL_RECEIVED.
     const newPoStatus = evaluatePoFulfillment(po, [
       ...priorReceipts,
@@ -1014,6 +1077,7 @@ export async function executeGoodsReceiptTransaction(payload, user_id, client = 
       details: grDetails,
       po_status: newPoStatus,
       status_label: newPoStatus === "COMPLETED" ? "🟢 Selesai" : "🟠 Diterima Sebagian",
+      auto_purchase_return: autoPurchaseReturn,
     };
   }, TRANSACTION_OPTIONS);
 

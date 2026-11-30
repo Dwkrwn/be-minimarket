@@ -87,6 +87,14 @@ function createFakeTx({ po, masterItems = MASTER_ITEMS, uoms = UOMS, priorReceip
         return data;
       },
     },
+    t_purchase_return: {
+      findMany: async () => [],
+      create: async ({ data }) => {
+        state.returns = state.returns || [];
+        state.returns.push(data);
+        return { id: `ret-${state.returns.length}`, ...data };
+      },
+    },
   };
 
   return { state, client: { $transaction: async (fn) => fn(tx) } };
@@ -144,6 +152,12 @@ test("GR menyimpan detail berharga PO, menambah stok gudang, dan memperbarui sta
   assert.equal(state.poUpdates[0].data.status, "PARTIAL_RECEIVED");
   assert.equal(result.po_status, "PARTIAL_RECEIVED");
   assert.equal(result.status_label, "🟠 Diterima Sebagian");
+
+  // Penolakan 2 pcs item-a otomatis membuat dokumen Retur Pembelian
+  assert.equal(state.returns.length, 1);
+  assert.equal(state.returns[0].total_potongan, 5000); // 2 pcs x 2500
+  assert.equal(state.returns[0].details.create[0].qty_pcs, 2);
+  assert.equal(result.auto_purchase_return?.no_retur, "RET-001");
 });
 
 test("GR menandai PO COMPLETED saat seluruh qty terpenuhi lintas dokumen", async () => {
