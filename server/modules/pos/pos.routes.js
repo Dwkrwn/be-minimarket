@@ -20,6 +20,9 @@ router.post("/checkout", cashierRoles, controller.postCheckout);
 // 2.2 Tutup Shift & Rekonsiliasi (/pos/shift/close)
 router.post("/shifts/:id/close", validateGuidParam("shift"), cashierRoles, controller.postCloseShift);
 
+// 3.1 Rekap daftar shift berdasarkan rentang tanggal
+router.get("/shifts", cashierRoles, controller.getShifts);
+
 // 3.1 Laporan Penjualan Shift Terkini (/pos/reports/current-shift)
 router.get("/shifts/:id/report", validateGuidParam("shift"), cashierRoles, controller.getShiftReport);
 

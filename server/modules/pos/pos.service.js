@@ -228,10 +228,17 @@ export async function getActiveShiftOrders(user, query = {}, client = prisma) {
 // 5. Tulis kartu stok t_stock_card (POS_PENJUALAN)
 // 6. Akumulasikan omzet ke shift kasir t_cashier_shift
 // -----------------------------------------------------------------------------
+const ALLOWED_POS_PAYMENT_METHODS = ["TUNAI", "QRIS"];
+
 export async function executePosCheckoutTransaction(payload, actor, client = prisma) {
   const { shift_id, items, bayar, metode_bayar = "TUNAI", catatan } = payload;
   const actorUser = actor && typeof actor === "object" ? actor : null;
   const user_id = actorUser?.id ?? (typeof actor === "string" ? actor : null);
+  const metodeBayar = String(metode_bayar || "TUNAI").toUpperCase();
+
+  if (!ALLOWED_POS_PAYMENT_METHODS.includes(metodeBayar)) {
+    fail(400, "Metode pembayaran POS hanya mendukung TUNAI atau QRIS");
+  }
 
   if (!items || !Array.isArray(items) || items.length === 0) {
     fail(400, "Keranjang belanja tidak boleh kosong");
@@ -319,7 +326,7 @@ export async function executePosCheckoutTransaction(payload, actor, client = pri
         total_amount: calculatedTotal,
         bayar: bayarNominal,
         kembalian,
-        metode_bayar: metode_bayar.toUpperCase(),
+        metode_bayar: metodeBayar,
         status: "COMPLETED",
         catatan,
         details: {
@@ -354,7 +361,7 @@ export async function executePosCheckoutTransaction(payload, actor, client = pri
     }
 
     // 6. Akumulasikan omzet ke shift kasir
-    if (metode_bayar.toUpperCase() === "TUNAI") {
+    if (metodeBayar === "TUNAI") {
       await tx.t_cashier_shift.update({
         where: { id: shift.id },
         data: { total_tunai: { increment: calculatedTotal } },
@@ -455,8 +462,6 @@ export async function getShiftReport(shift_id, actor, client = prisma) {
   const byPaymentMethod = {
     TUNAI: 0,
     QRIS: 0,
-    EDC: 0,
-    TRANSFER: 0,
   };
 
   let totalOmzet = 0;
@@ -493,6 +498,143 @@ export async function getShiftReport(shift_id, actor, client = prisma) {
       uang_fisik_laci: fisikLaci,
       selisih_kas: selisih,
     },
+  };
+}
+
+const SHIFT_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseShiftDateRange(query = {}) {
+  const fromRaw = typeof query.from === "string" ? query.from.trim() : "";
+  const toRaw = typeof query.to === "string" ? query.to.trim() : "";
+
+  if (!fromRaw || !toRaw) {
+    fail(400, "Parameter from dan to wajib diisi (format YYYY-MM-DD)");
+  }
+  if (!SHIFT_DATE_PATTERN.test(fromRaw) || !SHIFT_DATE_PATTERN.test(toRaw)) {
+    fail(400, "Format tanggal tidak valid. Gunakan YYYY-MM-DD");
+  }
+
+  const from = new Date(`${fromRaw}T00:00:00`);
+  const to = new Date(`${toRaw}T23:59:59.999`);
+
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+    fail(400, "Tanggal rentang shift tidak valid");
+  }
+  if (from > to) {
+    fail(400, "Tanggal dari tidak boleh melebihi tanggal sampai");
+  }
+
+  return { from, to, fromDate: fromRaw, toDate: toRaw };
+}
+
+function projectShiftListItem(shift, actorUser) {
+  const managerView = !actorUser || isManager(actorUser);
+  const ownerView = Boolean(actorUser && shift.user_id === actorUser.id);
+
+  const byPaymentMethod = { TUNAI: 0, QRIS: 0 };
+  let totalOmzet = 0;
+  for (const order of shift.orders || []) {
+    if (order.status === "COMPLETED") {
+      const amt = Number(order.total_amount);
+      totalOmzet += amt;
+      const method = String(order.metode_bayar || "").toUpperCase();
+      byPaymentMethod[method] = (byPaymentMethod[method] || 0) + amt;
+    }
+  }
+
+  const totalTransaksi = (shift.orders || []).length;
+  const modalAwal = Number(shift.modal_awal || 0);
+  const totalTunai = byPaymentMethod.TUNAI;
+  const totalNonTunai = totalOmzet - totalTunai;
+  const fisikLaci = shift.uang_fisik_laci !== null ? Number(shift.uang_fisik_laci) : null;
+  const selisihKas = shift.selisih !== null ? Number(shift.selisih) : null;
+
+  // Blind closing: kasir pemilik tidak boleh melihat agregat saat shift masih OPEN.
+  const hideSensitive = !managerView && ownerView && shift.status !== "CLOSED";
+
+  return {
+    id: shift.id,
+    no_shift: shift.no_shift,
+    user_id: shift.user_id,
+    kasir: shift.user?.name || "-",
+    status: shift.status,
+    opened_at: shift.opened_at,
+    closed_at: shift.closed_at,
+    modal_awal: hideSensitive ? null : modalAwal,
+    total_transaksi: hideSensitive ? null : totalTransaksi,
+    total_omzet: hideSensitive ? null : totalOmzet,
+    total_tunai: hideSensitive ? null : totalTunai,
+    total_non_tunai: hideSensitive ? null : totalNonTunai,
+    uang_fisik_laci: hideSensitive ? null : fisikLaci,
+    selisih_kas: hideSensitive ? null : selisihKas,
+    can_view_report: managerView || (ownerView && shift.status === "CLOSED"),
+  };
+}
+
+// -----------------------------------------------------------------------------
+// 3.1b Rekap daftar shift berdasarkan rentang tanggal
+// -----------------------------------------------------------------------------
+export async function listShiftReports(query = {}, actor, client = prisma) {
+  const actorUser = actor && typeof actor === "object" ? actor : null;
+  if (!actorUser?.id) fail(401, "Autentikasi diperlukan untuk melihat rekap shift");
+
+  const { from, to, fromDate, toDate } = parseShiftDateRange(query);
+
+  const where = {
+    opened_at: {
+      gte: from,
+      lte: to,
+    },
+  };
+
+  // Kasir hanya boleh melihat shift miliknya sendiri.
+  if (!isManager(actorUser)) {
+    where.user_id = actorUser.id;
+  }
+
+  const shifts = await client.t_cashier_shift.findMany({
+    where,
+    include: {
+      user: { select: { id: true, name: true, username: true } },
+      orders: {
+        select: {
+          id: true,
+          status: true,
+          total_amount: true,
+          metode_bayar: true,
+        },
+      },
+    },
+    orderBy: [{ opened_at: "desc" }, { id: "desc" }],
+  });
+
+  const items = shifts.map((shift) => projectShiftListItem(shift, actorUser));
+
+  const summary = items.reduce(
+    (acc, item) => {
+      acc.total_shift += 1;
+      if (item.status === "OPEN") acc.total_open += 1;
+      if (item.status === "CLOSED") acc.total_closed += 1;
+      if (item.total_transaksi !== null) acc.total_transaksi += Number(item.total_transaksi || 0);
+      if (item.total_omzet !== null) acc.total_omzet += Number(item.total_omzet || 0);
+      if (item.selisih_kas !== null) acc.total_selisih_kas += Number(item.selisih_kas || 0);
+      return acc;
+    },
+    {
+      total_shift: 0,
+      total_open: 0,
+      total_closed: 0,
+      total_transaksi: 0,
+      total_omzet: 0,
+      total_selisih_kas: 0,
+    },
+  );
+
+  return {
+    from: fromDate,
+    to: toDate,
+    summary,
+    shifts: items,
   };
 }
 

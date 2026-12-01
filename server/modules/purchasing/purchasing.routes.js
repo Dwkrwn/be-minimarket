@@ -40,6 +40,12 @@ router.post("/auto-pr/convert-to-po", purchasingRoles, controller.postConvertAut
 router.get("/purchase-orders", controller.getPurchaseOrders);
 router.get("/purchase-orders/:id", validateGuidParam("po"), controller.getPurchaseOrderDetail);
 router.post("/purchase-orders", purchasingRoles, controller.postPurchaseOrder);
+router.put(
+  "/purchase-orders/:id",
+  validateGuidParam("po"),
+  purchasingRoles,
+  controller.putPurchaseOrder,
+);
 router.post("/purchase-orders/:id/send", validateGuidParam("po"), purchasingRoles, controller.postSendPoDocument);
 
 // 2.3 Pantau Status Pesanan / Tracking PO (/purchasing/order/tracking)

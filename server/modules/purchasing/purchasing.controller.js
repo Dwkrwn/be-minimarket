@@ -97,6 +97,11 @@ export const postPurchaseOrder = wrap(async (req, res) => {
   res.status(201).json({ status: "success", message: "Purchase Order resmi berhasil diterbitkan", data });
 });
 
+export const putPurchaseOrder = wrap(async (req, res) => {
+  const data = await purchasingService.updatePurchaseOrder(req.params.id, req.body);
+  res.json({ status: "success", message: "Purchase Order berhasil diperbarui", data });
+});
+
 export const postSendPoDocument = wrap(async (req, res) => {
   const data = await purchasingService.sendPurchaseOrderDocument(req.params.id, req.body.channel);
   res.json({ status: "success", message: "Draf dokumen PO dan pesan WA/Email sales siap dikirimkan", data });

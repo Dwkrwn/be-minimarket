@@ -605,6 +605,54 @@ export async function getPurchaseOrderDetail(id) {
   };
 }
 
+async function buildPurchaseOrderDetails(tx, supplier_id, items) {
+  let total_amount = 0;
+  const poDetailsData = [];
+
+  for (const itemEntry of items) {
+    const { item_id, qty_order_beli = 1, uom_id } = itemEntry;
+    const item = await tx.m_item.findUnique({
+      where: { id: item_id },
+      include: { uom: true },
+    });
+    if (!item) fail(404, `Barang ${item_id} tidak ditemukan`);
+
+    let uom = null;
+    if (uom_id) {
+      uom = await tx.m_uom.findUnique({ where: { id: uom_id } });
+    } else if (item.uom_id) {
+      uom = item.uom;
+    }
+    const conversion_ratio = uom ? uom.rasio_konversi : 1;
+    const qty_order_beli_value = Number(qty_order_beli);
+    if (!Number.isFinite(qty_order_beli_value) || qty_order_beli_value <= 0) {
+      fail(400, "Qty beli setiap barang harus lebih dari 0");
+    }
+    const qty_order_pcs = qty_order_beli_value * conversion_ratio;
+
+    let hargaModalPcs = Number(item.harga_modal);
+    const catalog = await tx.m_supplier_catalog.findUnique({
+      where: { supplier_id_item_id: { supplier_id, item_id } },
+    });
+    if (catalog) hargaModalPcs = Number(catalog.harga_modal);
+
+    const subtotal = qty_order_pcs * hargaModalPcs;
+    total_amount += subtotal;
+
+    poDetailsData.push({
+      item_id,
+      uom_id: uom?.id || null,
+      qty_order_beli: qty_order_beli_value,
+      conversion_ratio,
+      qty_order_pcs,
+      harga_satuan: hargaModalPcs,
+      subtotal,
+    });
+  }
+
+  return { total_amount, poDetailsData };
+}
+
 export async function createPurchaseOrder(payload, user_id) {
   const { supplier_id, pr_id, tgl_estimasi_tiba, catatan, items } = payload;
   if (!items || !Array.isArray(items) || items.length === 0) {
@@ -614,45 +662,11 @@ export async function createPurchaseOrder(payload, user_id) {
   return await prisma.$transaction(async (tx) => {
     const no_po = `PO-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
-    let total_amount = 0;
-    const poDetailsData = [];
-
-    for (const itemEntry of items) {
-      const { item_id, qty_order_beli = 1, uom_id } = itemEntry;
-      const item = await tx.m_item.findUnique({
-        where: { id: item_id },
-        include: { uom: true },
-      });
-      if (!item) fail(404, `Barang ${item_id} tidak ditemukan`);
-
-      let uom = null;
-      if (uom_id) {
-        uom = await tx.m_uom.findUnique({ where: { id: uom_id } });
-      } else if (item.uom_id) {
-        uom = item.uom;
-      }
-      const conversion_ratio = uom ? uom.rasio_konversi : 1;
-      const qty_order_pcs = Number(qty_order_beli) * conversion_ratio;
-
-      let hargaModalPcs = Number(item.harga_modal);
-      const catalog = await tx.m_supplier_catalog.findUnique({
-        where: { supplier_id_item_id: { supplier_id, item_id } },
-      });
-      if (catalog) hargaModalPcs = Number(catalog.harga_modal);
-
-      const subtotal = qty_order_pcs * hargaModalPcs;
-      total_amount += subtotal;
-
-      poDetailsData.push({
-        item_id,
-        uom_id: uom?.id || null,
-        qty_order_beli: Number(qty_order_beli),
-        conversion_ratio,
-        qty_order_pcs,
-        harga_satuan: hargaModalPcs,
-        subtotal,
-      });
-    }
+    const { total_amount, poDetailsData } = await buildPurchaseOrderDetails(
+      tx,
+      supplier_id,
+      items,
+    );
 
     const po = await tx.t_purchase_order.create({
       data: {
@@ -692,6 +706,56 @@ export async function createPurchaseOrder(payload, user_id) {
     }
 
     return po;
+  }, TRANSACTION_OPTIONS);
+}
+
+export async function updatePurchaseOrder(id, payload) {
+  const { supplier_id, tgl_estimasi_tiba, catatan, items } = payload;
+  if (!supplier_id) fail(400, "Supplier wajib dipilih");
+  if (!items || !Array.isArray(items) || items.length === 0) {
+    fail(400, "Daftar barang pesanan PO tidak boleh kosong");
+  }
+  if (new Set(items.map((item) => item.item_id)).size !== items.length) {
+    fail(400, "Barang yang sama tidak boleh muncul lebih dari sekali");
+  }
+
+  return await prisma.$transaction(async (tx) => {
+    const existing = await tx.t_purchase_order.findUnique({
+      where: { id },
+      include: { goods_receipts: { select: { id: true } } },
+    });
+    if (!existing) fail(404, "Purchase Order tidak ditemukan");
+    if (existing.status !== "ORDERED" || existing.goods_receipts.length > 0) {
+      fail(409, "PO hanya dapat diubah selama belum ada penerimaan barang");
+    }
+
+    const supplier = await tx.m_supplier.findUnique({
+      where: { id: supplier_id },
+    });
+    if (!supplier) fail(404, "Supplier tidak ditemukan");
+
+    const { total_amount, poDetailsData } = await buildPurchaseOrderDetails(
+      tx,
+      supplier_id,
+      items,
+    );
+
+    await tx.t_purchase_order_d.deleteMany({ where: { po_id: id } });
+
+    return tx.t_purchase_order.update({
+      where: { id },
+      data: {
+        supplier_id,
+        tgl_estimasi_tiba: tgl_estimasi_tiba ? new Date(tgl_estimasi_tiba) : null,
+        catatan: catatan || null,
+        total_amount,
+        details: { create: poDetailsData },
+      },
+      include: {
+        details: { include: { item: { include: { uom: true } }, uom: true } },
+        supplier: true,
+      },
+    });
   }, TRANSACTION_OPTIONS);
 }
 
@@ -1557,10 +1621,12 @@ export async function createPurchasePayment(payload, user_id) {
 // -----------------------------------------------------------------------------
 
 // 5.1 Laporan Riwayat Pembelian (Satu-satunya laporan resmi purchasing)
-// Menarik seluruh data tagihan dari 4.1 dan 4.2 untuk evaluasi belanja modal toko
+// PO adalah induk riwayat: GR, retur, invoice dan pembayaran dirangkum per PO.
+// Dengan begitu PO yang belum ditagihkan tetap muncul di laporan.
 export async function getPurchaseHistoryReport(query = {}) {
-  const { startDate, endDate, supplier_id } = query;
-  const where = {};
+  const { startDate, endDate, supplier_id, dateField } = query;
+  const groupDateField = ["po", "gr", "invoice"].includes(dateField) ? dateField : "po";
+
   // Filter tanggal dari FE dikirim sebagai YYYY-MM-DD. Batas akhir harus
   // mencakup seluruh hari tersebut, bukan hanya pukul 00:00.
   const toStartOfDay = (value) =>
@@ -1568,53 +1634,147 @@ export async function getPurchaseHistoryReport(query = {}) {
   const toEndOfDay = (value) =>
     String(value).length === 10 ? new Date(`${value}T23:59:59.999`) : new Date(value);
 
-  if (startDate || endDate) {
-    where.tgl_invoice = {};
-    if (startDate) where.tgl_invoice.gte = toStartOfDay(startDate);
-    if (endDate) where.tgl_invoice.lte = toEndOfDay(endDate);
-  }
-  if (supplier_id) where.po = { supplier_id };
+  const dateWhere = {};
+  if (startDate) dateWhere.gte = toStartOfDay(startDate);
+  if (endDate) dateWhere.lte = toEndOfDay(endDate);
 
-  const invoices = await prisma.t_purchase_invoice.findMany({
+  const where = {};
+  if (supplier_id) where.supplier_id = supplier_id;
+  if (Object.keys(dateWhere).length > 0) {
+    if (groupDateField === "gr") {
+      where.goods_receipts = { some: { tgl_gr: dateWhere } };
+    } else if (groupDateField === "invoice") {
+      where.invoices = { some: { tgl_invoice: dateWhere } };
+    } else {
+      where.tgl_po = dateWhere;
+    }
+  }
+
+  const pos = await prisma.t_purchase_order.findMany({
     where,
     include: {
-      po: { include: { supplier: true } },
-      payments: true,
-      returns: true,
+      supplier: true,
+      details: { include: { item: true } },
+      goods_receipts: { include: { details: true } },
+      purchase_returns: { include: { details: true } },
+      invoices: { include: { payments: true } },
     },
-    orderBy: { tgl_invoice: "desc" },
+    orderBy: { tgl_po: "desc" },
   });
 
   let totalGross = 0;
   let totalDeduction = 0;
   let totalNet = 0;
   let totalPaid = 0;
+  let totalInvoices = 0;
 
-  const data = invoices.map((inv) => {
-    const paid = inv.payments.reduce((a, b) => a + Number(b.jumlah_bayar), 0);
-    totalGross += Number(inv.gross_amount);
-    totalDeduction += Number(inv.return_deduction);
-    totalNet += Number(inv.net_payable);
+  const data = pos.map((po) => {
+    const receipts = po.goods_receipts || [];
+    const activeReceipts = receipts.filter((gr) => gr.status !== "CANCELLED");
+    const invoice = (po.invoices || [])[0] || null;
+    const verification = invoice
+      ? null
+      : computeThreeWayMatching(po).summary_verifikasi;
+
+    const qtyOrder = (po.details || []).reduce(
+      (acc, detail) => acc + Number(detail.qty_order_pcs || 0),
+      0,
+    );
+    const qtyBagus = activeReceipts.reduce(
+      (acc, gr) =>
+        acc + (gr.details || []).reduce((sum, d) => sum + Number(d.qty_bagus_pcs || 0), 0),
+      0,
+    );
+    const qtyDitolak = activeReceipts.reduce(
+      (acc, gr) =>
+        acc + (gr.details || []).reduce((sum, d) => sum + Number(d.qty_ditolak_pcs || 0), 0),
+      0,
+    );
+
+    const latestGr = receipts.reduce((latest, gr) => {
+      if (!latest) return gr;
+      return new Date(gr.tgl_gr) > new Date(latest.tgl_gr) ? gr : latest;
+    }, null);
+
+    const gross = Number(
+      invoice ? invoice.gross_amount : verification.total_bukti_masuk_bagus_gr || 0,
+    );
+    const deduction = Number(
+      invoice ? invoice.return_deduction : verification.total_potongan_nota_retur || 0,
+    );
+    const net = Number(
+      invoice ? invoice.net_payable : verification.total_bersih_dikunci || 0,
+    );
+    const paid = invoice
+      ? (invoice.payments || []).reduce((acc, p) => acc + Number(p.jumlah_bayar || 0), 0)
+      : 0;
+
+    totalGross += gross;
+    totalDeduction += deduction;
+    totalNet += net;
     totalPaid += paid;
+    if (invoice) totalInvoices += 1;
+
+    let poStatusLabel = "🟡 Menunggu Pengiriman Truk";
+    if (po.status === "COMPLETED") poStatusLabel = "🟢 Selesai";
+    else if (po.status === "PARTIAL_RECEIVED") poStatusLabel = "🟠 Diterima Sebagian";
+    else if (po.status === "CANCELLED") poStatusLabel = "🔴 Dibatalkan";
+
+    const grStatus = receipts.some((gr) => gr.status === "VERIFIED")
+      ? "VERIFIED"
+      : receipts.some((gr) => gr.status === "RECEIVED")
+        ? "RECEIVED"
+        : receipts.length > 0
+          ? "CANCELLED"
+          : "BELUM_DITERIMA";
+    const grStatusLabel =
+      grStatus === "VERIFIED"
+        ? "🟢 Terverifikasi"
+        : grStatus === "RECEIVED"
+          ? "🟡 Diterima"
+          : grStatus === "CANCELLED"
+            ? "🔴 Dibatalkan"
+            : "⚪ Belum diterima";
+
+    const paymentStatus = invoice?.status || "NOT_INVOICED";
+    let paymentStatusLabel = "⚪ Belum Ditagihkan";
+    if (invoice) {
+      if (paymentStatus === "PAID") paymentStatusLabel = "🟢 Lunas";
+      else if (paymentStatus === "PARTIAL") paymentStatusLabel = "🟠 Sebagian";
+      else if (paymentStatus === "OVERDUE") paymentStatusLabel = "🔴 Jatuh Tempo";
+      else paymentStatusLabel = "🟡 Belum Dibayar";
+    }
 
     return {
-      no_invoice: inv.no_invoice,
-      no_po: inv.po.no_po,
-      supplier: inv.po.supplier.nama_supplier,
-      tgl_invoice: inv.tgl_invoice,
-      gross_amount: Number(inv.gross_amount),
-      return_deduction: Number(inv.return_deduction),
-      net_payable: Number(inv.net_payable),
+      no_invoice: invoice?.no_invoice || "-",
+      no_po: po.no_po,
+      supplier: po.supplier?.nama_supplier || "-",
+      tgl_po: po.tgl_po,
+      tgl_gr: latestGr?.tgl_gr || null,
+      tgl_invoice: invoice?.tgl_invoice || null,
+      no_gr: receipts.map((gr) => gr.no_gr).join(", ") || "-",
+      qty_order: qtyOrder,
+      qty_bagus: qtyBagus,
+      qty_ditolak: qtyDitolak,
+      po_status: po.status,
+      po_status_label: poStatusLabel,
+      gr_status: grStatus,
+      gr_status_label: grStatusLabel,
+      gross_amount: gross,
+      return_deduction: deduction,
+      net_payable: net,
       total_paid: paid,
-      remaining: Number(inv.net_payable) - paid,
-      status: inv.status,
-      status_label: inv.status === "PAID" ? "🟢 Lunas" : "🟠 Belum Lunas",
+      remaining: net - paid,
+      status: paymentStatus,
+      status_label: paymentStatusLabel,
     };
   });
 
   return {
     summary: {
-      total_invoices: invoices.length,
+      total_invoices: totalInvoices,
+      total_pos: pos.length,
+      total_goods_receipts: pos.reduce((acc, po) => acc + (po.goods_receipts || []).length, 0),
       total_belanja_kotor: totalGross,
       total_potongan_retur: totalDeduction,
       total_tagihan_bersih: totalNet,

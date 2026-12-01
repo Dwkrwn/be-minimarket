@@ -595,7 +595,7 @@ model t_pos_order {
   total_amount Decimal         @db.Decimal(18, 2)
   bayar        Decimal         @db.Decimal(18, 2)
   kembalian    Decimal         @default(0) @db.Decimal(18, 2)
-  metode_bayar String          @default("TUNAI") @db.VarChar(20) // TUNAI | QRIS | EDC | TRANSFER
+  metode_bayar String          @default("TUNAI") @db.VarChar(20) // TUNAI | QRIS
   status       String          @default("COMPLETED") @db.VarChar(20) // COMPLETED | VOID
   catatan      String?
   createdAt    DateTime        @default(now())

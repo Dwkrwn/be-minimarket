@@ -7,7 +7,7 @@ import {
   text,
 } from "../../core/utils/validation.js";
 
-const paymentMethod = Joi.string().valid("TUNAI", "QRIS", "EDC", "TRANSFER");
+const paymentMethod = Joi.string().valid("TUNAI", "QRIS");
 
 const orderItem = Joi.object({
   item_id: uuid.required(),

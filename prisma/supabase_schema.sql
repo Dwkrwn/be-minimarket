@@ -479,7 +479,7 @@ CREATE TABLE IF NOT EXISTS t_pos_order (
     total_amount NUMERIC(18, 2) NOT NULL CHECK (total_amount >= 0),
     bayar NUMERIC(18, 2) NOT NULL CHECK (bayar >= 0),
     kembalian NUMERIC(18, 2) NOT NULL DEFAULT 0 CHECK (kembalian >= 0),
-    metode_bayar VARCHAR(20) NOT NULL DEFAULT 'TUNAI' CHECK (metode_bayar IN ('TUNAI', 'QRIS', 'EDC', 'TRANSFER')),
+    metode_bayar VARCHAR(20) NOT NULL DEFAULT 'TUNAI' CHECK (metode_bayar IN ('TUNAI', 'QRIS')),
     status VARCHAR(20) NOT NULL DEFAULT 'COMPLETED' CHECK (status IN ('COMPLETED', 'VOID')),
     catatan TEXT,
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
