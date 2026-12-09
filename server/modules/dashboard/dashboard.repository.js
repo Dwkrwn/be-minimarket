@@ -106,9 +106,13 @@ export async function findActiveShift(userId) {
   });
 }
 
-export async function getCashierOrders(userId, limit = 5) {
+export async function getCashierOrders(userId, { from, to, limit = 5 } = {}) {
   return prisma.t_pos_order.findMany({
-    where: { user_id: userId, status: COMPLETED },
+    where: {
+      user_id: userId,
+      status: COMPLETED,
+      ...(from && to ? { createdAt: { gte: from, lt: to } } : {}),
+    },
     select: {
       no_struk: true,
       createdAt: true,

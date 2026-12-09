@@ -3,11 +3,16 @@ import { validate } from "../../../src/core/utils/validation.js";
 import * as service from "./dashboard.service.js";
 import {
   dashboardConfigSchema,
+  dashboardMetricsQuerySchema,
   dashboardRoleQuerySchema,
 } from "./dashboard.validation.js";
 
 export const getMetrics = wrap(async (req, res) => {
-  const data = await service.getMetrics(req.user);
+  const query = validate(dashboardMetricsQuerySchema, req.query);
+  const data = await service.getMetrics(req.user, {
+    dateFrom: query.date_from || null,
+    dateTo: query.date_to || null,
+  });
   res.json({ status: "success", data });
 });
 

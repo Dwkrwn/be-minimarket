@@ -43,15 +43,47 @@ function dayRange(key) {
   return { from, to: new Date(from.getTime() + DAY_MS) };
 }
 
+const MAX_RANGE_DAYS = 93;
+
 function buildWindow(days = 7) {
   const todayKey = jakartaDayKey(new Date());
+  const fromKey = shiftDayKey(todayKey, -(days - 1));
+  return buildWindowFromKeys(fromKey, todayKey);
+}
+
+function buildWindowFromKeys(fromKey, toKey) {
   const keys = [];
-  for (let i = days - 1; i >= 0; i -= 1) {
-    keys.push(shiftDayKey(todayKey, -i));
+  let cur = fromKey;
+  let guard = 0;
+  while (cur <= toKey && guard < MAX_RANGE_DAYS) {
+    keys.push(cur);
+    cur = shiftDayKey(cur, 1);
+    guard += 1;
   }
+
+  // Fallback aman bila input tidak valid.
+  if (keys.length === 0) {
+    return buildWindow(7);
+  }
+
   const first = dayRange(keys[0]);
-  const last = dayRange(todayKey);
-  return { todayKey, keys, from: first.from, to: last.to };
+  const last = dayRange(keys[keys.length - 1]);
+  return {
+    todayKey: keys[keys.length - 1],
+    fromKey: keys[0],
+    toKey: keys[keys.length - 1],
+    keys,
+    from: first.from,
+    to: last.to,
+  };
+}
+
+function resolveWindow(options = {}) {
+  const { dateFrom, dateTo } = options;
+  if (dateFrom && dateTo) {
+    return buildWindowFromKeys(dateFrom, dateTo);
+  }
+  return buildWindow(7);
 }
 
 function round2(value) {
@@ -142,13 +174,13 @@ export async function saveConfig(payload) {
   return serializeConfig(await repo.saveConfig(payload));
 }
 
-export async function getMetrics(user) {
+export async function getMetrics(user, options = {}) {
   const roleKey = user?.role?.system_key || "";
   const isManager = MANAGER_KEYS.includes(roleKey);
   const isCashier = roleKey === "KASIR";
   const isWarehouse = roleKey === "GUDANG";
 
-  const window = buildWindow(7);
+  const window = resolveWindow(options);
   const scope = {
     role_key: roleKey || null,
     role_label: user?.role?.nama_role || null,
@@ -159,6 +191,11 @@ export async function getMetrics(user) {
   const result = {
     generated_at: new Date().toISOString(),
     scope,
+    period: {
+      from: window.fromKey,
+      to: window.toKey,
+      days: window.keys.length,
+    },
     summary: {},
     charts: {},
     recent: {},
@@ -242,7 +279,7 @@ export async function getMetrics(user) {
     // Blind closing: tidak ada angka omzet/agregat sama sekali.
     const [shift, orders] = await Promise.all([
       repo.findActiveShift(user?.id),
-      repo.getCashierOrders(user?.id, 5),
+      repo.getCashierOrders(user?.id, { from: window.from, to: window.to, limit: 5 }),
     ]);
 
     result.summary = {
