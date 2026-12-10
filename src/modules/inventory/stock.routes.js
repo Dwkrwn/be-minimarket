@@ -44,7 +44,7 @@ router.get("/mutations", wrap(async (req, res) => {
   res.json({ status: "success", ...result });
 }));
 
-router.post("/mutations", managerOnly, wrap(async (req, res) => {
+router.post("/mutations", requireRoles("GUDANG", "ADMIN"), wrap(async (req, res) => {
   res.status(201).json({ status: "success", data: await createMutationService(req.body, req.user.id) });
 }));
 
